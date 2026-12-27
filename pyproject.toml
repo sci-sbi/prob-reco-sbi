@@ -63,10 +63,10 @@ dev = [
 flashsim = "prob_reco_sbi.flash.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ArseniiGav/prob-reco-sbi"
-Repository = "https://github.com/ArseniiGav/prob-reco-sbi"
-Issues = "https://github.com/ArseniiGav/prob-reco-sbi/issues"
-Changelog = "https://github.com/ArseniiGav/prob-reco-sbi/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/sci-sbi/prob-reco-sbi"
+Repository = "https://github.com/sci-sbi/prob-reco-sbi"
+Issues = "https://github.com/sci-sbi/prob-reco-sbi/issues"
+Changelog = "https://github.com/sci-sbi/prob-reco-sbi/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 path = "src/prob_reco_sbi/__init__.py"

@@ -364,7 +364,7 @@ spectra of three gamma and two neutron sources at one point $\psi$ of the parame
 orders of magnitude; the top row is the binned alternative of the same paper (TEDE).
 
 **Figure credit.** The three NeuroMCT figures above are reproduced from the authors' code repository,
-[github.com/ArseniiGav/NeuroMCT](https://github.com/ArseniiGav/NeuroMCT), © 2025 Arsenii Gavrikov, Andrea Serafini
+[github.com/sci-sbi/NeuroMCT](https://github.com/sci-sbi/NeuroMCT), © 2025 Arsenii Gavrikov, Andrea Serafini
 and Dmitry Dolzhikov, where they are distributed under the MIT license, which also covers their use in this
 repository. Versions of two of them appear in A. Gavrikov et al., *Commun. Phys.* **9**, 63 (2026),
 [doi:10.1038/s42005-026-02499-6](https://doi.org/10.1038/s42005-026-02499-6), an open-access article published under
@@ -418,7 +418,7 @@ A 16-bin spline trained with 2000 full-batch Adam steps on 20 000 samples takes 
   probabilistic modeling and inference", J. Mach. Learn. Res. 22(57) (2021) 1-64, arXiv:1912.02762.
 - A. Gavrikov, A. Serafini, D. Dolzhikov, A. Garfagnini, M. Gonchar, M. Grassi et al. (JUNO-Italia Consortium),
   "Simulation-based inference for precision neutrino physics through neural Monte Carlo tuning", Commun. Phys. 9,
-  63 (2026), doi:10.1038/s42005-026-02499-6; code: github.com/ArseniiGav/NeuroMCT.
+  63 (2026), doi:10.1038/s42005-026-02499-6; code: github.com/sci-sbi/NeuroMCT.
 
 ## Figures
 

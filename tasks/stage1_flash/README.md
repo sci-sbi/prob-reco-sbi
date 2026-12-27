@@ -56,7 +56,7 @@ folder outside it. Data files are not committed: `data/` and `*.h5` are ignored 
 **T0.1** Clone the repository, create a virtual environment, install the package and run the tests.
 
 ```bash
-git clone https://github.com/ArseniiGav/prob-reco-sbi.git
+git clone https://github.com/sci-sbi/prob-reco-sbi.git
 cd prob-reco-sbi
 python3 -m venv .venv
 source .venv/bin/activate
