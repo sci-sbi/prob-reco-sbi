@@ -1,3 +1,10 @@
+<a href="https://github.com/sci-sbi">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/sci-sbi-dark.svg">
+    <img align="right" src="docs/img/sci-sbi-light.svg" alt="Sci-SBI" width="190">
+  </picture>
+</a>
+
 # prob-reco-sbi
 
 [![CI](https://github.com/sci-sbi/prob-reco-sbi/actions/workflows/ci.yml/badge.svg)](https://github.com/sci-sbi/prob-reco-sbi/actions/workflows/ci.yml)
