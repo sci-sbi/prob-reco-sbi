@@ -61,7 +61,7 @@ def test_dict_and_json_round_trip(name):
     assert json.loads(c.to_json())["prior"]["fixed_vertex"] == [0.25, 0.5]
     assert SimConfig.from_dict({}) == SimConfig()
     with pytest.raises(ValueError, match="unknown parameters"):
-        SimConfig.from_dict({"optics": {"colour": "blue"}})
+        SimConfig.from_dict({"optics": {"color": "blue"}})
     with pytest.raises(ValueError, match="unknown configuration sections"):
         SimConfig.from_dict({"electronics": {}})
 

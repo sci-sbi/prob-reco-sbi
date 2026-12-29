@@ -70,7 +70,7 @@ PAPER_STYLE = {
     "pdf.fonttype": 42,
 }
 #: One color per meaning, as in every figure of the course: the target, the spline flow, maps.
-COLOURS = {"target": "royalblue", "spline": "indigo", "map": "black"}
+COLORS = {"target": "royalblue", "spline": "indigo", "map": "black"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -101,16 +101,16 @@ def plot_fit(flow: Flow, history: History, path: Path, kl: float) -> None:
 
     with plt.rc_context(PAPER_STYLE):
         fig, (left, middle, right) = plt.subplots(1, 3, figsize=(10.0, 3.4))
-        left.fill_between(x, p, color=COLOURS["target"], alpha=0.25, lw=0)
-        left.plot(x, p, color=COLOURS["target"], label="target $p(x)$")
-        left.plot(x, q, color=COLOURS["spline"], label="flow $q(x)$")
+        left.fill_between(x, p, color=COLORS["target"], alpha=0.25, lw=0)
+        left.plot(x, p, color=COLORS["target"], label="target $p(x)$")
+        left.plot(x, q, color=COLORS["spline"], label="flow $q(x)$")
         left.set(xlabel="$x$", ylabel="Density", xlim=(-5, 9), ylim=(0, 0.6), title=f"Density (KL {kl:.4f} nats)")
         left.legend(loc="upper right")
-        middle.plot(x, z, color=COLOURS["map"], label="learned map $f(x)$")
-        middle.plot(x, z_exact, color=COLOURS["map"], ls="--", lw=1.25, label=r"oracle map $\Phi^{-1}(F(x))$")
+        middle.plot(x, z, color=COLORS["map"], label="learned map $f(x)$")
+        middle.plot(x, z_exact, color=COLORS["map"], ls="--", lw=1.25, label=r"oracle map $\Phi^{-1}(F(x))$")
         middle.set(xlabel="$x$", ylabel="$z$", xlim=(-5, 9), ylim=(-4.5, 4.5), title="Map to the Gaussian base")
         middle.legend(loc="upper left")
-        right.plot(history.step, history.train_loss, color=COLOURS["spline"], label="training loss")
+        right.plot(history.step, history.train_loss, color=COLORS["spline"], label="training loss")
         right.axhline(target.entropy(), color="black", ls="--", lw=1.0, label="entropy $H(p)$")
         right.set(xlabel="Adam step", ylabel="Loss [nats]", ylim=(target.entropy() - 0.1, None), title="Training")
         right.legend(loc="upper right")

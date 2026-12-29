@@ -103,7 +103,7 @@ The reference solutions of stage 1, and stage 2a of the course: normalizing flow
   - The oracle map `oracle_map(target, base)`, the exact flow of a target (`z = Phi^-1(F(x))` for the Gaussian base,
     `u = F(x)` for the uniform one) as a transform.
   - Transforms with `forward(x) -> (z, log|dz/dx|)` and `inverse(z)`: `Affine`; `Planar` and `Radial` (Rezende and
-    Mohamed 2015) with the reparametrisation that keeps them invertible, and `constrained=False` to show what happens
+    Mohamed 2015) with the reparametrization that keeps them invertible, and `constrained=False` to show what happens
     without it; the monotone rational-quadratic spline `RQSpline` (Durkan et al. 2019; `3 K - 1` parameters, the
     identity outside `[-B, B]`, exact inverse); `Sigmoid`, the last layer for the uniform base; `invert_monotone`
     (bisection).

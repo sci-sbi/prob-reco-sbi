@@ -30,7 +30,7 @@ from prob_reco_sbi.flows1d import (
 from prob_reco_sbi.flows1d.diagnostics import _kolmogorov_sf
 
 
-def randomised(transform, scale=1.0, seed=0):
+def randomized(transform, scale=1.0, seed=0):
     """The transform in float64 with every raw parameter drawn from N(0, scale^2)."""
     transform = transform.double()
     g = torch.Generator().manual_seed(seed)
@@ -42,10 +42,10 @@ def randomised(transform, scale=1.0, seed=0):
 
 def all_transforms():
     return {
-        "affine": randomised(Affine()),
-        "planar": randomised(Planar(), scale=2.0),
-        "radial": randomised(Radial(), scale=2.0),
-        "spline": randomised(RQSpline(bins=8, bound=5.0), scale=2.0),
+        "affine": randomized(Affine()),
+        "planar": randomized(Planar(), scale=2.0),
+        "radial": randomized(Radial(), scale=2.0),
+        "spline": randomized(RQSpline(bins=8, bound=5.0), scale=2.0),
         "sigmoid": Sigmoid().double(),
         "oracle-normal": oracle_map(camel()),
         "oracle-uniform": oracle_map(camel(), "uniform"),
@@ -90,7 +90,7 @@ def test_log_derivative_matches_autograd(name):
 @pytest.mark.parametrize("seed", range(5))
 @pytest.mark.parametrize("make", [Affine, Planar, Radial, RQSpline], ids=["affine", "planar", "radial", "spline"])
 def test_constrained_transforms_are_strictly_increasing(make, seed):
-    transform = randomised(make(), scale=3.0, seed=seed)
+    transform = randomized(make(), scale=3.0, seed=seed)
     x = torch.linspace(-15.0, 15.0, 20_001, dtype=torch.float64)
     z, logdet = transform(x)
     assert torch.all(torch.diff(z) > 0)
@@ -152,14 +152,14 @@ def test_spline_constraint_binds():
     assert torch.all(torch.isfinite(logdet))
 
 
-def test_spline_is_identity_at_initialisation_and_outside_the_bound():
+def test_spline_is_identity_at_initialization_and_outside_the_bound():
     spline = RQSpline(bins=16, bound=3.0).double()
     assert spline.n_params == 3 * 16 - 1
     x = torch.linspace(-5.0, 5.0, 101, dtype=torch.float64)
     z, logdet = spline(x)
     torch.testing.assert_close(z, x)
     torch.testing.assert_close(logdet, torch.zeros_like(x), rtol=0, atol=1e-7)  # float32 initial values
-    spline = randomised(spline, scale=2.0)
+    spline = randomized(spline, scale=2.0)
     outside = torch.tensor([-5.0, -3.5, 3.5, 5.0], dtype=torch.float64)
     z, logdet = spline(outside)
     torch.testing.assert_close(z, outside)
@@ -276,7 +276,7 @@ def test_history_records_snapshots():
 )
 def test_flow_samples_follow_its_density(layers):
     torch.manual_seed(2)
-    flow = Flow([randomised(t, scale=1.0, seed=i) for i, t in enumerate(layers())]).double()
+    flow = Flow([randomized(t, scale=1.0, seed=i) for i, t in enumerate(layers())]).double()
     samples = flow.sample(100_000, seed=8).numpy()
     edges = np.linspace(np.quantile(samples, 0.001), np.quantile(samples, 0.999), 41)
     counts, _ = np.histogram(samples, edges)
@@ -292,7 +292,7 @@ def test_flow_samples_follow_its_density(layers):
 
 def test_uniform_base_flow_maps_into_the_unit_interval():
     torch.manual_seed(3)
-    flow = Flow([randomised(RQSpline(bins=8), scale=1.0), Sigmoid()], Uniform()).double()
+    flow = Flow([randomized(RQSpline(bins=8), scale=1.0), Sigmoid()], Uniform()).double()
     x = torch.linspace(-50.0, 50.0, 1001, dtype=torch.float64)
     u, _ = flow(x)
     assert torch.all((u >= 0) & (u <= 1))
@@ -332,7 +332,7 @@ def test_qq_points_and_kolmogorov_distribution():
 
 
 def test_fit_detaches_samples_that_carry_a_graph():
-    spline = randomised(RQSpline(bins=4), scale=0.5)
+    spline = randomized(RQSpline(bins=4), scale=0.5)
     x = spline.inverse(camel().sample(500, seed=13))  # differentiable inverse: x carries a graph
     assert x.requires_grad
     history = fit(Flow([RQSpline(bins=4)]), x, steps=3)
@@ -346,7 +346,7 @@ def test_standard_normal_cdf_keeps_the_left_tail():
 
 
 def test_diagnostics_accept_samples_with_a_graph():
-    flow = Flow([randomised(RQSpline(bins=4), scale=0.5).float()])
+    flow = Flow([randomized(RQSpline(bins=4), scale=0.5).float()])
     x = camel().sample(2000, seed=14)
     z = flow(x)[0]
     assert z.requires_grad

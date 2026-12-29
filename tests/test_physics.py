@@ -12,14 +12,14 @@ from prob_reco_sbi.flash import generate, network_input, preset, simulate
 COVERAGE = 32 * 0.10 / (2 * math.pi)
 
 
-def centre(name, n_events=200, **overrides):
+def center(name, n_events=200, **overrides):
     """Events at the center with exactly 1000 photons each."""
     config = preset(name, fixed_vertex=(0.0, 0.0), fixed_energy=1.0, photon_statistics="fixed", **overrides)
     return generate(n_events, config=config, seed=21, device="cpu", save_hits=True)
 
 
 def test_straight_light_detected_fraction_is_the_photocoverage():
-    data = centre("straight")
+    data = center("straight")
     p = data.photons
     assert np.all(p.n_emitted == 1000)
     assert_binomial(p.n_detected.sum(), p.n_emitted.sum(), COVERAGE)
@@ -32,7 +32,7 @@ def test_straight_light_detected_fraction_is_the_photocoverage():
 
 
 def test_straight_light_times_are_the_flight_time_plus_jitter():
-    data = centre("straight")
+    data = center("straight")
     hits = data.hits
     t0 = data.truth.t0[hits.event_id - data.truth.event_id[0]]
     np.testing.assert_allclose(hits.path_length, 1.0, atol=1e-5)
@@ -40,21 +40,21 @@ def test_straight_light_times_are_the_flight_time_plus_jitter():
     n = len(delay)
     assert abs(delay.mean()) < N_SIGMA / math.sqrt(n)
     assert abs(delay.std() - 1.0) < N_SIGMA / math.sqrt(2 * n)
-    data = centre("straight", time_jitter=0.0, n_events=20)
+    data = center("straight", time_jitter=0.0, n_events=20)
     t0 = data.truth.t0[data.hits.event_id - data.truth.event_id[0]]
     np.testing.assert_allclose(data.hits.time, t0 + 5.0, atol=1e-5)
 
 
-def test_absorption_at_the_centre():
-    data = centre("absorb")
+def test_absorption_at_the_center():
+    data = center("absorb")
     p = data.photons
     survive = math.exp(-1.0 / 1.5)  # exp(-R / lambda_a)
     assert_binomial(p.n_detected.sum(), p.n_emitted.sum(), COVERAGE * survive)
     assert_binomial(p.n_absorbed_bulk.sum(), p.n_emitted.sum(), 1 - survive)
 
 
-def test_scattering_alone_keeps_the_photocoverage_at_the_centre():
-    data = centre("straight", scattering=True)
+def test_scattering_alone_keeps_the_photocoverage_at_the_center():
+    data = center("straight", scattering=True)
     p = data.photons
     assert p.n_absorbed_bulk.sum() == p.n_lost.sum() == 0  # every photon ends on the wall
     np.testing.assert_array_equal(p.n_detected + p.n_absorbed_wall, p.n_emitted)
@@ -72,17 +72,17 @@ def test_perfect_reflector_and_sensors_detect_every_photon(vertex):
     assert data.photons.n_detected_reflected.sum() > 0
 
 
-def test_specular_reflection_from_the_centre_bounces_on_a_diameter():
+def test_specular_reflection_from_the_center_bounces_on_a_diameter():
     """Radial photons that miss the sensors come back through the center forever and are lost."""
     config = preset("straight", reflection=True, reflectivity=1.0, reflection_model="specular", max_steps=20)
     data = generate(20, config=config, seed=23, device="cpu", photons_per_chunk=10**6).photons
-    data_centre = simulate(np.zeros(20), 0.0, 1.0, config=config, seed=23, device="cpu").photons
+    data_center = simulate(np.zeros(20), 0.0, 1.0, config=config, seed=23, device="cpu").photons
     np.testing.assert_array_equal(data.n_detected + data.n_lost, data.n_emitted)
-    assert_binomial(data_centre.n_lost.sum(), data_centre.n_emitted.sum(), 1 - COVERAGE)
+    assert_binomial(data_center.n_lost.sum(), data_center.n_emitted.sum(), 1 - COVERAGE)
 
 
 def test_detection_efficiency():
-    data = centre("straight", detection_efficiency=0.25)
+    data = center("straight", detection_efficiency=0.25)
     p = data.photons
     assert_binomial(p.n_detected.sum(), p.n_detected.sum() + p.n_absorbed_sensor.sum(), 0.25)
     check_conservation(data)

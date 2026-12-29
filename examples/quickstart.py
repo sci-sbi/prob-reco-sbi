@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def summarise(data: SimResult) -> None:
+def summarize(data: SimResult) -> None:
     """Print the shapes of the stored arrays, the photon bookkeeping and the first event."""
     truth, response, photons = data.truth, data.response, data.photons
     print(f"truth:     x, y, energy, t0 of shape {truth.x.shape}")
@@ -92,7 +92,7 @@ def main() -> None:
     path = save(data, args.out / f"quickstart_{args.preset}.h5")
     data = load(path)
     print(f"saved to {path} ({path.stat().st_size / 1e6:.2f} MB) and read back: {data}\n")
-    summarise(data)
+    summarize(data)
 
     # The fixed input of the neural networks of the next stage: log charges and relative times.
     x = network_input(data.response.charge, data.response.time_mean)

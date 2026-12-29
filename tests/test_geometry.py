@@ -42,7 +42,7 @@ def test_sensor_layout():
     np.testing.assert_allclose(np.arctan2(arcs[3, 0, 1], arcs[3, 0, 0]), edges[3, 0])
 
 
-def test_lookup_at_sensor_centres():
+def test_lookup_at_sensor_centers():
     index, on = lookup(sensor_phi(G))
     np.testing.assert_array_equal(index, np.arange(32))
     assert on.all()
@@ -50,9 +50,9 @@ def test_lookup_at_sensor_centres():
 
 @pytest.mark.parametrize("j", [0, 1, 7, 16, 31])
 def test_lookup_at_arc_edges(j):
-    centre, half = 2 * np.pi * j / 32, sensor_half_angle(G)
-    inside = [centre - half * (1 - 1e-9), centre + half * (1 - 1e-9)]
-    outside = [centre - half * (1 + 1e-9), centre + half * (1 + 1e-9)]
+    center, half = 2 * np.pi * j / 32, sensor_half_angle(G)
+    inside = [center - half * (1 - 1e-9), center + half * (1 - 1e-9)]
+    outside = [center - half * (1 + 1e-9), center + half * (1 + 1e-9)]
     # angles as atan2 returns them, in (-pi, pi]
     wrap = lambda a: np.angle(np.exp(1j * np.asarray(a)))  # noqa: E731
     index, on = lookup(wrap(inside))

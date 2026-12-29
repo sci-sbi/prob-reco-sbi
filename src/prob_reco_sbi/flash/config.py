@@ -299,7 +299,7 @@ class SimConfig:
         return SimConfig(**parts)
 
     def to_dict(self) -> dict[str, dict[str, Any]]:
-        """Nested dictionary of plain Python values (JSON-serialisable)."""
+        """Nested dictionary of plain Python values (JSON-serializable)."""
         out: dict[str, dict[str, Any]] = {}
         for name in self.SECTIONS:
             part = dataclasses.asdict(getattr(self, name))

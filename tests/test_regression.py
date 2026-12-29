@@ -132,7 +132,7 @@ def test_disc_composition_and_delays(uniform_events):
     )
 
 
-def test_direct_light_at_the_centre():
+def test_direct_light_at_the_center():
     """At the center a photon is detected without any interaction with probability coverage * exp(-R mu)."""
     data = simulate(np.zeros(1000), 0.0, 2.0, config=preset("full"), seed=9, device="cpu")
     p = data.photons
@@ -204,7 +204,7 @@ def test_collected_fraction_against_the_original(name, uniform_events):
     assert_pulls(difference, error, np.zeros_like(difference), np.zeros_like(error), f"original transport, {name}")
 
 
-def test_centre_composition_against_the_original():
+def test_center_composition_against_the_original():
     core = load_original()
     n = 1500
     zeros = np.zeros(n, np.float32)

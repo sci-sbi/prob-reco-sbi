@@ -94,13 +94,13 @@ class Mixture1D:
         """Return an interval that holds practically all the mass: every component's ``mu +- n_sigma sigma``."""
         return float((self.means - n_sigma * self.stds).min()), float((self.means + n_sigma * self.stds).max())
 
-    def _standardised(self, x: ArrayLike) -> Tensor:
+    def _standardized(self, x: ArrayLike) -> Tensor:
         """``(x - mu_k) / sigma_k`` with a trailing component axis."""
         return (as_tensor(x)[..., None] - self.means) / self.stds
 
     def log_pdf(self, x: ArrayLike) -> Tensor:
         """Log-density ``log p(x)`` (log-sum-exp over the components, finite far in the tails)."""
-        t = self._standardised(x)
+        t = self._standardized(x)
         log_k = -0.5 * t * t - torch.log(self.stds) - 0.5 * math.log(2 * math.pi)
         return torch.logsumexp(log_k + torch.log(self.weights), dim=-1)
 
@@ -114,11 +114,11 @@ class Mixture1D:
         Computed as ``(1 + erf(t)) / 2 = erfc(-t) / 2``, which stays accurate in the left tail, where ``1 + erf(t)``
         loses every digit (``F(x)`` of 10^-24 instead of 0 at ten standard deviations).
         """
-        return (self.weights * 0.5 * torch.erfc(-self._standardised(x) / _SQRT2)).sum(-1)
+        return (self.weights * 0.5 * torch.erfc(-self._standardized(x) / _SQRT2)).sum(-1)
 
     def sf(self, x: ArrayLike) -> Tensor:
         """Survival function ``1 - F(x)``, accurate in the right tail (``erfc``)."""
-        return (self.weights * 0.5 * torch.erfc(self._standardised(x) / _SQRT2)).sum(-1)
+        return (self.weights * 0.5 * torch.erfc(self._standardized(x) / _SQRT2)).sum(-1)
 
     def quantile(self, p: ArrayLike) -> Tensor:
         """Quantile function ``F^-1(p)`` by bisection (``-inf`` for ``p <= 0``, ``+inf`` for ``p >= 1``)."""
