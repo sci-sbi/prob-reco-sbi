@@ -1,6 +1,6 @@
 """Quick start of neural posterior estimation: train the chain on simulated pairs and draw the posterior of one event.
 
-Run from the repository root; it takes well under a minute on a CPU (20 000 simulations, 20 epochs)::
+Run from the repository root; it takes well under a minute on a CPU (20,000 simulations, 20 epochs)::
 
     python examples/npe_quickstart.py
     python examples/npe_quickstart.py --data data/n3_full_train.h5 --n-train 100000 --epochs 20

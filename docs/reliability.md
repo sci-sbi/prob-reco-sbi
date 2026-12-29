@@ -1,6 +1,6 @@
 # Reliability of the posteriors
 
-A posterior makes a claim: "with a probability of 68 %, the true energy lies between 2.2 and 2.4 MeV". This page shows
+A posterior makes a claim: "with a probability of 68%, the true energy lies between 2.2 and 2.4 MeV". This page shows
 how to check such claims when there is no exact posterior to compare with. The tasks are in
 [tasks/stage3_reliability/](../tasks/stage3_reliability/README.md), and the code is part of the package
 `prob_reco_sbi.npe`. The notation is that of [npe.md](npe.md); only $u$ and $\alpha$ get a new meaning here.
@@ -14,35 +14,35 @@ The same holds for the answer of a network.
 
 **The same flash, again and again.** The flash is always at the same place, but the photons are random, so the sensors
 count a little differently every time. Two networks answer with a region that should hold the flash with a probability
-of 68 %. On the left the regions are as large as the scatter of the answers, and 27 of 40 hold the true vertex (blue).
+of 68%. On the left the regions are as large as the scatter of the answers, and 27 of 40 hold the true vertex (blue).
 On the right they are far too small, and none of them holds it (red). At the end the two errors are compared. The
-claimed one is the distance within which 68 % of the posterior samples lie. The real one is the distance from the true
-vertex within which 68 % of the answers lie. The left network claims ± 4.5 cm, and its real error is ± 4.6 cm: it is
+claimed one is the distance within which 68% of the posterior samples lie. The real one is the distance from the true
+vertex within which 68% of the answers lie. The left network claims ± 4.5 cm, and its real error is ± 4.6 cm: it is
 reliable. The right one claims ± 0.7 cm, and its real error is ± 7.2 cm.
 
 ## Two checks
 
 <p align="center"><img src="img/reliability/two_checks.png" width="760" alt="Scheme of the two checks: coverage on simulated events with known truth, and the predictive check on an observed event"></p>
 
-**Two checks.** The first one counts how often the 68 % interval holds the truth. Every bar is the interval of one
+**Two checks.** The first one counts how often the 68% interval holds the truth. Every bar is the interval of one
 event: blue if it holds the true value (the black line), red if it misses it. This check needs the truth, so it works
 with simulated events. The second one simulates events from the posterior and compares them with the observed event. It
 needs no truth, so it also works for real events.
 
-## Coverage: does 68 % mean 68 %?
+## Coverage: does 68% mean 68%?
 
-The central 68 % interval of a posterior leaves 16 % of the probability below it and 16 % above. If the posterior is
-right, the interval holds the truth for 68 % of the events and misses it for 32 %. One event says nothing: its
+The central 68% interval of a posterior leaves 16% of the probability below it and 16% above. If the posterior is
+right, the interval holds the truth for 68% of the events and misses it for 32%. One event says nothing: its
 interval holds the truth or it does not. So take many simulated events, with true parameters drawn from the prior of
 the training, and count.
 
-<p align="center"><img src="img/reliability/coverage_counting.gif" width="760" alt="Animation: the 68 % intervals of 100 simulated events appear one by one, colored by whether they hold the true energy, and the fraction that holds it settles at 68 %"></p>
+<p align="center"><img src="img/reliability/coverage_counting.gif" width="760" alt="Animation: the 68% intervals of 100 simulated events appear one by one, colored by whether they hold the true energy, and the fraction that holds it settles at 68%"></p>
 
-**Counting.** The 68 % intervals of the energy for events at the center of the detector, where the exact posterior is
+**Counting.** The 68% intervals of the energy for events at the center of the detector, where the exact posterior is
 known (N1 of stage 2b). The events 1 and 9 show how a posterior becomes a bar. A blue interval holds the true energy, a
-red one misses it. Of the first 100 intervals, 69 hold the truth; of 5000 intervals, 68 %.
+red one misses it. Of the first 100 intervals, 69 hold the truth; of 5000 intervals, 68%.
 
-The probability that an interval claims, here 68 %, is its **credible level** $\alpha$. The fraction of the events whose
+The probability that an interval claims, here 68%, is its **credible level** $\alpha$. The fraction of the events whose
 interval holds the truth is the **coverage**. A posterior is **calibrated** if the coverage equals the credible level at
 every level. One can also call it honest: it claims exactly as much as it knows.
 
@@ -53,8 +53,8 @@ standard deviation
 \sigma_p = \sqrt{\frac{p (1 - p)}{N}}
 ```
 
-For $p = 0.68$ this is 4.7 % with 100 events and 0.7 % with 5000. The gray areas in the figures are the range
-$p \pm 1.96 \sigma_p$, which holds 95 % of such measurements. A point far outside this range is not chance.
+For $p = 0.68$ this is 4.7% with 100 events and 0.7% with 5000. The gray areas in the figures are the range
+$p \pm 1.96 \sigma_p$, which holds 95% of such measurements. A point far outside this range is not chance.
 
 ## The rank of the truth
 
@@ -84,7 +84,7 @@ flat. The rank is this $u$, with the posterior as the density and the truth as $
 If the histogram differs from a flat one by more than chance, the truth can be told apart from the samples, so the
 posterior is wrong. This check is called **simulation-based calibration** (SBC; Talts et al. 2018).
 
-The ranks also give the coverage. The 68 % interval holds the truth if the rank lies between 0.16 and 0.84. For the
+The ranks also give the coverage. The 68% interval holds the truth if the rank lies between 0.16 and 0.84. For the
 level $\alpha$ the limits are $(1 - \alpha)/2$ and $(1 + \alpha)/2$, which is the same as
 $\lvert 2u - 1 \rvert \le \alpha$. The coverage as a function of $\alpha$ is the **coverage curve**. For a calibrated
 posterior it is the diagonal.
@@ -111,14 +111,14 @@ posterior is safe, but it wastes information.
 
 ## Calibrated does not mean useful
 
-Coverage checks whether the claims are true, not how much they say. If it rains on 30 % of the days, the forecast
-"rain with a probability of 30 %" on every single day is calibrated, and useless.
+Coverage checks whether the claims are true, not how much they say. If it rains on 30% of the days, the forecast
+"rain with a probability of 30%" on every single day is calibrated, and useless.
 
 <p align="center"><img src="img/reliability/calibrated_not_sharp.gif" width="760" alt="Animation: the sensors are read out as 1, 2, 4, 8 and 32 channels; the posterior of the vertex shrinks while the coverage curve stays on the diagonal"></p>
 
 **The same coverage, different widths.** The 32 sensors of the full detector are read out as 1, 2, 4, 8 and 32
 channels, and a network is trained on the charges of each readout. The coverage of all five networks stays within
-about 3 % of the diagonal. With one channel, the total charge, the vertex of this event is known to 0.7 m. With 32
+about 3% of the diagonal. With one channel, the total charge, the vertex of this event is known to 0.7 m. With 32
 channels it is known to 4 cm.
 
 So a posterior needs two numbers: its coverage and its width.
@@ -139,7 +139,7 @@ the lowest validation loss at epoch 59 (dotted). Middle: the posterior of one of
 of a new event. Both clouds become narrower than the exact posterior (blue). The first one moves onto its star: the
 network knows this event by heart. The second one is just as narrow and misses its star.
 
-<p align="center"><img src="img/reliability/posterior_mosaic.gif" width="760" alt="Animation: sixty tiles, each with the posterior of one new event around its true vertex, during the training; the clouds shrink, and the tiles turn from blue to red when their 68 % region misses the truth"></p>
+<p align="center"><img src="img/reliability/posterior_mosaic.gif" width="760" alt="Animation: sixty tiles, each with the posterior of one new event around its true vertex, during the training; the clouds shrink, and the tiles turn from blue to red when their 68% region misses the truth"></p>
 
 **Sixty new events at once.** During the same training, every tile is one new event with its true vertex in the middle.
 First the clouds shrink toward the true vertices, and most of the regions hold them (blue). After about epoch 60 the
@@ -157,8 +157,8 @@ posterior and the simulator are right, events simulated with parameters from the
 
 1. Take the charges of the observed event.
 2. Draw a sample from its posterior and simulate one event with it. Repeat this many times.
-3. For every sensor, find the band that holds 95 % of the simulated charges.
-4. Compare: count the observed charges outside the band. For a good posterior these are at most about 5 % of the 32
+3. For every sensor, find the band that holds 95% of the simulated charges.
+4. Compare: count the observed charges outside the band. For a good posterior these are at most about 5% of the 32
    sensors: usually none, one or two.
 
 <p align="center"><img src="img/reliability/predictive_check.gif" width="760" alt="Animation: samples are drawn from the posterior of an observed event, one event is simulated with each, and the band of the simulated charges is compared with the observed charges"></p>
@@ -180,7 +180,7 @@ Deistler et al. (2025) calls this **model misspecification**. A dead sensor is a
 **Why the network is fooled.** Left: the photons of one event fly to the wall. Six sensors in front of the vertex are
 dead, and their photons are lost. Right: what the network gets, the charges of the sensors. It never saw a dead sensor:
 for it, six dark sensors mean that the light is far away. Its posterior is 44 cm from the truth, and it claims ± 4 cm
-(68 % of the samples lie within 4 cm of their median).
+(68% of the samples lie within 4 cm of their median).
 
 <p align="center"><img src="img/reliability/dead_sensors.gif" width="760" alt="Animation: the sensors in front of the vertex die one by one; the posterior stays narrow and moves away from the true vertex, and the observed charges leave the band of the predictive check"></p>
 
@@ -197,7 +197,7 @@ dead sensors it is pushed 21 cm away, and the network still claims ± 3 cm.
 <p align="center"><img src="img/reliability/predictive_ring.gif" width="760" alt="Animation: the charges of simulated events, drawn outward from the wall, form a ring around the detector; with all sensors working the observed charges lie in the ring, with two dead sensors many lie outside"></p>
 
 **The predictive check around the detector.** The charge of every sensor is drawn outward from the wall. The events
-simulated from the posterior form a ring that holds 95 % of their charges. Left: all sensors work, and 30 of the 32
+simulated from the posterior form a ring that holds 95% of their charges. Left: all sensors work, and 30 of the 32
 observed charges lie in the ring. Right: two sensors are dead, and only 23 do. No event of the simulator is dark at two
 sensors and bright next to them.
 

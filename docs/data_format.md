@@ -126,7 +126,7 @@ The rows are grouped by event: first the detected photons of an event, then its 
 not ordered in time. In a file written with hits, the hits of one event are selected with a mask, e.g.
 `data.hits.time[data.hits.event_id == data.truth.event_id[0]]`.
 
-Hit lists are large: about 900 hits per event of the default model, so 10 000 events take 70 MB with hits and 2.6 MB
+Hit lists are large: about 900 hits per event of the default model, so 10,000 events take 70 MB with hits and 2.6 MB
 without them (measured with the default prior).
 
 ## `/tracks`: photon paths (optional)

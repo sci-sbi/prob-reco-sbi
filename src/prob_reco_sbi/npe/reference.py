@@ -19,7 +19,7 @@ and the likelihood of an event is the product of the Poisson probabilities. Its 
 
       q(x0, y0 | n) ~ prod_j (kappa_j / kappa)^{n_j} * int Poisson(Q; Y kappa E) pi(E) dE      (flat prior in the disc)
 
-* :func:`credible_levels`: the density levels of the highest-density regions, e.g. for 68 % and 95 % contours.
+* :func:`credible_levels`: the density levels of the highest-density regions, e.g. for 68% and 95% contours.
 """
 
 from __future__ import annotations
@@ -300,7 +300,7 @@ class GridPosterior:
     energy_density: np.ndarray  #: marginal posterior density of E [1/MeV]
     mean: np.ndarray  #: posterior mean of (x0, y0, E)
     covariance: np.ndarray  #: posterior covariance of (x0, y0, E), shape [3, 3]
-    edge_mass: float  #: posterior mass in the outer 10 % of the grid on each side (small if the grid holds it)
+    edge_mass: float  #: posterior mass in the outer 10% of the grid on each side (small if the grid holds it)
 
     @property
     def std(self) -> np.ndarray:
@@ -346,7 +346,7 @@ class _Pass:
     kappa: np.ndarray  # light collection at the points inside
     center: np.ndarray  # new center: posterior mean of the vertex
     extent: np.ndarray  # distance from the new center that holds all but 1e-7 of the mass on each side, per axis
-    edge_mass: float  # mass in the outer 10 % of the grid
+    edge_mass: float  # mass in the outer 10% of the grid
 
 
 def _grid_pass(
@@ -495,7 +495,7 @@ def grid_posterior(
 
 
 def credible_levels(density: ArrayLike, probs: Sequence[float] | float = (0.68, 0.95)) -> np.ndarray:
-    """Density levels of the highest-density credible regions, e.g. for the 68 % and 95 % contours.
+    """Density levels of the highest-density credible regions, e.g. for the 68% and 95% contours.
 
     The region where the density is at least ``level`` holds the probability ``p``. The density is given on a grid of
     equal cells (any shape; non-finite values count as zero), e.g. ``GridPosterior.density`` or a histogram of

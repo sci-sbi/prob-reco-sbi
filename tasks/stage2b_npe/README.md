@@ -41,9 +41,9 @@ python examples/make_npe_data.py
 
 | file | preset | events | used in |
 |---|---|---|---|
-| `data/n1_center.h5` | `full`, vertex fixed at $(0, 0)$ | 60 000 | N1 |
-| `data/n2_absorb_train.h5`, `data/n2_absorb_test.h5` | `absorb` | 310 000 and 2000 | N2, N5.3 |
-| `data/n3_full_train.h5`, `data/n3_full_test.h5` | `full` | 310 000 and 5000 | N3, N4, N5 |
+| `data/n1_center.h5` | `full`, vertex fixed at $(0, 0)$ | 60,000 | N1 |
+| `data/n2_absorb_train.h5`, `data/n2_absorb_test.h5` | `absorb` | 310,000 and 2000 | N2, N5.3 |
+| `data/n3_full_train.h5`, `data/n3_full_test.h5` | `full` | 310,000 and 5000 | N3, N4, N5 |
 
 The same files with `flashsim`:
 
@@ -67,7 +67,7 @@ theta, x = load_pairs("data/n1_center.h5", "q")  # theta = (E,), x = ln Q: the v
 ```
 
 **The budgets.** A budget is the number of training pairs (simulations) and of epochs; every task names one. The
-validation pairs, never used for the updates, are always the last 10 000 of the file.
+validation pairs, never used for the updates, are always the last 10,000 of the file.
 
 ```python
 import torch
@@ -81,7 +81,7 @@ history = fit(flow, theta[:100_000], x[:100_000], epochs=20, validation=val, see
 # default budget: fit(flow, theta[:300_000], x[:300_000], epochs=40, validation=val, seed=1)
 ```
 
-In N1 the budget is the first 50 000 pairs of `n1_center.h5` for 30 epochs, with the last 10 000 for validation.
+In N1 the budget is the first 50,000 pairs of `n1_center.h5` for 30 epochs, with the last 10,000 for validation.
 `fit` uses minibatches of 512 pairs (random subsets, one Adam step or update each; one pass through all training
 pairs is an epoch) and Adam with the learning rate $10^{-3}$, decaying to 0 as a cosine over all updates
 (`torch.optim.lr_scheduler.CosineAnnealingLR`); use the same in your own loops. The initial weights come from
@@ -151,7 +151,7 @@ are the weights of the network.
 and amortized inference (train once, then the posterior of any $Q$ without new training), on a problem whose
 posterior is known exactly for every $Q$.
 
-**Data:** `data/n1_center.h5`, 60 000 events of the preset `full` at the center: $\theta = E$, $x = \ln Q$. The N1
+**Data:** `data/n1_center.h5`, 60,000 events of the preset `full` at the center: $\theta = E$, $x = \ln Q$. The N1
 budget.
 
 **From the package:** `energy_posterior` only to check your exact posterior; `rq_spline` (N1.5) and
@@ -230,7 +230,7 @@ transform, and the posterior of the 8 MeV event (N1.6).
       # the validation loss of this epoch, under torch.no_grad()
   ```
   The package version is `GaussianChain(obs_dim=1, theta_dim=1, unbounded=False)`, trained with `fit`; it is a
-  larger network (27 298 parameters against 4418 in the skeleton).
+  larger network (27,298 parameters against 4418 in the skeleton).
 - N1.4: the exact posterior is narrow: integrate with `torch.trapezoid` on a fine grid of $E$ over its mean $\pm$ 10
   standard deviations, clipped to the prior range (the quadrature of F2).
 - N1.5: `rq_spline(theta, params, bound)` is the spline of 2a with one set of knots per value: `params` has the shape
@@ -290,7 +290,7 @@ $r_0$ < 0.2 m. Write the Poisson likelihood of the 32 charges,
 \mu_j = Y E\, \kappa_j(x_0, y_0),
 ```
 
-on a grid of $(x_0, y_0)$, with $E$ integrated out. Show the exact 68 % and 95 % contours with the samples of your
+on a grid of $(x_0, y_0)$, with $E$ integrated out. Show the exact 68% and 95% contours with the samples of your
 chain of N2.3 in $(x_0, y_0)$, and the exact and the flow posterior of $E$.
 
 **N2.5** *(easy)* The same for an event near the wall, the first test event with $r_0$ > 0.9 m.
@@ -356,7 +356,7 @@ ratio against $r_0$ for both budgets (N2.6).
   with the vertex posterior. `energy_posterior(Q, kappa)` takes an array of $\kappa$, one per grid point, and its
   `pdf(E[:, None])` gives the energy posteriors of all grid points at once. See [`likelihood_product.gif` and
   `exact_vs_flow.png`](../../docs/npe.md#three-parameters-the-vertex-and-the-energy-with-straight-light).
-- N2.4: the 68 % region is where the density lies above the level at which the region holds 68 % of the probability.
+- N2.4: the 68% region is where the density lies above the level at which the region holds 68% of the probability.
   Contours: `credible_levels(density, [0.68, 0.95])` gives the levels, and matplotlib's `contour` wants them
   increasing. The check: `grid_posterior(charge, "absorb")`; its `x` and `y` are 2D arrays on a grid turned to the
   radial and tangential directions of the vertex.
@@ -383,7 +383,7 @@ and the time it took.
 event display of T4.1, with the true vertex and the charge barycenter.
 
 **N3.3** *(easy)* Three events: the first test events with $r_0$ < 0.2 m and between 0.45 and 0.55 m, and the event
-of N3.2, the first above 0.9 m. The 68 % and 95 % contours on the display: how do the size and the shape change?
+of N3.2, the first above 0.9 m. The 68% and 95% contours on the display: how do the size and the shape change?
 
 **N3.4** *(medium)* The energy: the samples of the event of N3.3 between 0.45 and 0.55 m in the $(r_0, E)$ plane,
 with the naive energy $Q/k$ of T3.4 and the band $E\ \kappa(r_0) = Q/Y$; the correlation of $E$ and $r_0$.
@@ -403,7 +403,7 @@ against $r_0$ with the line $1/\sqrt{Q}$ (N3.6).
   `load_model` in N3.2 to N3.6 and in N5.2.
 - N3.2: `flow.sample(x_o, 2000)` returns `[2000, 3]` samples in m and MeV. See
   [`posterior_gallery.png`](../../docs/npe.md#reading-a-posterior-without-an-exact-reference).
-- N3.3: contours from samples: histogram 20 000 samples on a grid of equal cells (`np.histogram2d`) and take the levels
+- N3.3: contours from samples: histogram 20,000 samples on a grid of equal cells (`np.histogram2d`) and take the levels
   from `credible_levels`. See [`posterior_walk.gif` and
   `posterior_energy.gif`](../../docs/npe.md#reading-a-posterior-without-an-exact-reference).
 - N3.4: $\kappa(r_0)$ of the preset `full` is your light-collection curve of T2.2, averaged over the azimuth;
@@ -539,7 +539,7 @@ refer to N5.2 to N5.4 (N5.5).
 
 **From the package:** everything.
 
-**NB1** How much simulation and training is enough? In `absorb`: from 3000 to 300 000 simulations and from 20 to 60
+**NB1** How much simulation and training is enough? In `absorb`: from 3000 to 300,000 simulations and from 20 to 60
 epochs. Show the losses, the width ratio and the shift of the mean against the exact posterior, as functions of the
 number of simulations and of the number of epochs.
 

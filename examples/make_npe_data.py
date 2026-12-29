@@ -12,14 +12,14 @@ It takes a few minutes on a laptop and writes about 0.2 GB to ``data/`` in the r
 ==========================  ========  ======================================  ===============================
 file                        preset    events                                  used in
 ==========================  ========  ======================================  ===============================
-``data/n1_center.h5``       full      60 000 at the center, ``(0, 0)``        N1
-``data/n2_absorb_train.h5`` absorb    310 000 (300 000 training, 10 000 val)  N2, N5.3
+``data/n1_center.h5``       full      60,000 at the center, ``(0, 0)``        N1
+``data/n2_absorb_train.h5`` absorb    310,000 (300,000 training, 10,000 val)  N2, N5.3
 ``data/n2_absorb_test.h5``  absorb    2000                                    N2, N5.3
-``data/n3_full_train.h5``   full      310 000 (300 000 training, 10 000 val)  N3, N4 (ganged), N5
+``data/n3_full_train.h5``   full      310,000 (300,000 training, 10,000 val)  N3, N4 (ganged), N5
 ``data/n3_full_test.h5``    full      5000                                    N3, N4 (ganged), N5
 ==========================  ========  ======================================  ===============================
 
-The short budget uses the first 100 000 events of a training file, and the last 10 000 events are the validation set.
+The short budget uses the first 100,000 events of a training file, and the last 10,000 events are the validation set.
 """
 
 from __future__ import annotations

@@ -70,7 +70,7 @@ The last command registers the environment as the Jupyter kernel of the notebook
 which kernel to use, pick "Python (prob-reco-sbi)". Windows, a smaller
 CPU-only PyTorch, Intel Macs and common problems: [docs/install.md](../../docs/install.md).
 
-**T0.2** Generate 10 000 events with the default physics and time it on your computer (and on an NVIDIA GPU, if you
+**T0.2** Generate 10,000 events with the default physics and time it on your computer (and on an NVIDIA GPU, if you
 have one). How does the time scale with the number of events $N$ and with the preset?
 
 ```bash
@@ -254,7 +254,7 @@ Answer T3.3 in a few sentences and refer to your figures.
   distributions change, and at the direct / scattered / reflected composition of the light against $r_0$.
 - T3.4: a single calibration constant $k$ for the whole data set, e.g. the median of $Q/E$, gives
   $E_\mathrm{rec} = Q/k$. Use robust measures in every bin of $r_0$: the median of $(E_\mathrm{rec} - E)/E$ for the
-  bias and half the width of its central 68 % interval for the resolution. For the vertex, look at the distance between
+  bias and half the width of its central 68% interval for the resolution. For the vertex, look at the distance between
   the barycenter and the true vertex, and at the component of their difference along the direction of the vertex.
 
 ## T4 Event displays (about 2 hours)
@@ -305,7 +305,7 @@ the same event.)
 
 **Goal:** first steps toward the questions that the inference will have to answer.
 
-**T5.1** The simulator is stochastic. Simulate the same $\theta$ 20 000 times and look at the distributions of a few
+**T5.1** The simulator is stochastic. Simulate the same $\theta$ 20,000 times and look at the distributions of a few
 sensor charges and of $Q$. Are they Poisson? Are they correlated? Repeat with fixed photon statistics.
 
 ```bash
@@ -342,7 +342,7 @@ for rate in 0 1e6 1e7; do flashsim generate --dark-rate "$rate" -n 20000 --seed 
 **Hints**
 - T5.1: compare the variance of a charge with its mean, and compute the correlation matrix of the charges
   (`np.corrcoef`) and their correlations with $Q$. With fixed photon statistics, which source of fluctuations is gone?
-  A single pair correlation has a statistical noise of $1/\sqrt{N}$ (0.007 for 20 000 events), which is about the size
+  A single pair correlation has a statistical noise of $1/\sqrt{N}$ (0.007 for 20,000 events), which is about the size
   of the effect you are looking for: look at the average over all pairs and at the variance of $Q$ over its mean.
 - T5.2: read candidate pairs off your light-collection curve (T2.2 or T3.1), simulate each pair with `--fixed-vertex`
   and `--fixed-energy`, and compare the distributions of a few features other than $Q$.

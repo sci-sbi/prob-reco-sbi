@@ -553,7 +553,7 @@ def _check_events(x: np.ndarray, y: np.ndarray, energy: np.ndarray, config: SimC
 
 
 class _Progress:
-    """Minimal progress report on stderr: a bar on a terminal, a log line every ~10 % otherwise."""
+    """Minimal progress report on stderr: a bar on a terminal, a log line every ~10% otherwise."""
 
     def __init__(self, total: int, enabled: bool) -> None:
         self.total, self.enabled = total, enabled
@@ -570,10 +570,10 @@ class _Progress:
         text = f"{done}/{self.total} events, {rate:.3g} events/s, {elapsed:.0f} s"
         if self.tty:
             bar = "#" * int(30 * frac)
-            sys.stderr.write(f"\r[{bar:<30}] {100 * frac:3.0f} %  {text}")
+            sys.stderr.write(f"\r[{bar:<30}] {100 * frac:3.0f}%  {text}")
             sys.stderr.flush()
         elif frac >= self.next_report or done == self.total:
-            log.info("progress: %3.0f %% (%s)", 100 * frac, text)
+            log.info("progress: %3.0f%% (%s)", 100 * frac, text)
             self.next_report = math.floor(frac * 10 + 1) / 10
 
     def close(self) -> None:

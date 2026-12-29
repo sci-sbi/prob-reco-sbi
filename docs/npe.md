@@ -287,12 +287,12 @@ from prob_reco_sbi.npe import credible_levels, detection_probability, energy_evi
 kappa_j = detection_probability(x0, y0, "absorb")  # [..., 32]
 log_evidence = energy_evidence(Q, kappa_j.sum(-1))  # log of the integral over E (flat prior in [0.5, 5] MeV)
 exact = grid_posterior(charge, "absorb")  # one event: density on a grid, posterior of E alone, means, covariance
-levels = credible_levels(exact.density, [0.68, 0.95])  # density levels of the 68 % and 95 % regions
+levels = credible_levels(exact.density, [0.68, 0.95])  # density levels of the 68% and 95% regions
 ```
 
 `grid_posterior` finds the posterior with a coarse pass over the disc and then puts a fine grid on it, turned to the
-radial and tangential directions of the vertex; it takes about a second per event. The 68 % region is where the
-density lies above the level at which the region holds 68 % of the probability; its edge is a contour.
+radial and tangential directions of the vertex; it takes about a second per event. The 68% region is where the
+density lies above the level at which the region holds 68% of the probability; its edge is a contour.
 
 <p align="center"><img src="img/npe/likelihood_product.gif" width="760" alt="Animation: the exact posterior built sensor by sensor on the grid of vertices"></p>
 
@@ -306,14 +306,14 @@ in $(x_0, y_0)$ and in $E$.
 
 ## Reading a posterior without an exact reference
 
-In the full detector the posterior is read from its samples: on the event display, as contours of the 68 % and 95 %
+In the full detector the posterior is read from its samples: on the event display, as contours of the 68% and 95%
 regions, and in the plane of $r_0$ and $E$. Whether these posteriors are reliable is the question of stage 3,
 [reliability.md](reliability.md).
 
 <p align="center"><img src="img/npe/posterior_gallery.png" width="640" alt="Posterior samples on the event display for nine events from the center to the wall, with the true vertex and the barycenter"></p>
 
 **A gallery.** Posteriors on the event display for nine events from the center to the wall, with the true vertex, the
-charge barycenter and the 68 % and 95 % regions in a magnified window.
+charge barycenter and the 68% and 95% regions in a magnified window.
 
 <p align="center"><img src="img/npe/posterior_walk.gif" width="760" alt="Animation: a vertex walks from the center to the wall; the event display, the posterior and the r0-E panel follow"></p>
 

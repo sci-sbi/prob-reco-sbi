@@ -10,9 +10,9 @@ per epoch, keeps the state with the best validation loss and takes snapshots of 
 
     from prob_reco_sbi.npe import AutoregressiveFlow, fit, load_pairs
 
-    theta, x = load_pairs("data/n3_full_train.h5", "charge+time")      # 310 000 pairs
+    theta, x = load_pairs("data/n3_full_train.h5", "charge+time")      # 310,000 pairs
     flow = AutoregressiveFlow(obs_dim=64)
-    history = fit(flow, theta, x, epochs=40, val_fraction=1 / 31)        # the last 10 000 pairs validate
+    history = fit(flow, theta, x, epochs=40, val_fraction=1 / 31)        # the last 10,000 pairs validate
 """
 
 from __future__ import annotations

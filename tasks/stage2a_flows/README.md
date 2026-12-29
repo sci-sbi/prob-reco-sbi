@@ -33,7 +33,7 @@ python -m pytest tests/test_flows1d.py           # ends with "... passed"
 p(x) = 0.30\,\mathcal{N}(x; -2.2, 0.25^2) + 0.50\,\mathcal{N}(x; 0.5, 0.9^2) + 0.20\,\mathcal{N}(x; 3.5, 1.4^2),
 ```
 
-from the same 20 000 samples:
+from the same 20,000 samples:
 
 ```python
 from prob_reco_sbi.flows1d import CAMEL, camel
@@ -46,7 +46,7 @@ x = target.sample(20_000, seed=11)  # float64 tensor of shape [20000]: the train
 When you need further independent samples (held-out data, the bonus tasks), draw them with other seeds and write the
 seeds down.
 
-**The training budget.** Start with 2000 Adam steps at the learning rate $10^{-2}$, with all 20 000 samples in every
+**The training budget.** Start with 2000 Adam steps at the learning rate $10^{-2}$, with all 20,000 samples in every
 step (full batch). This is a starting point, not a rule: if the loss is still falling at the end, train longer and say
 so, and give two flows the same budget whenever you compare them.
 
@@ -67,7 +67,7 @@ $\hat u \approx (\log 2 - 1)/w \approx -0.31/w$, a large shift when $w$ starts c
    figure can be made again.
 
 Make your own plots too: whatever you find telling, surprising or useful. Some ideas: the KL divergence against the
-number of training samples (500 to 50 000); a fit to a few hundred samples, with the loss on the training samples
+number of training samples (500 to 50,000); a fit to a few hundred samples, with the loss on the training samples
 against the loss on held-out samples (`split` and `fit(..., x_val=...)`); the training time against the number of
 parameters.
 
@@ -92,7 +92,7 @@ a folder outside the repository.
 | $\mathrm{KL}(p \ \Vert\ q)$ | $\int p \log(p/q)\ \mathrm{d}x \ge 0$, the forward Kullback-Leibler divergence in nats |
 | $H(p)$ | $-\int p(x) \log p(x)\ \mathrm{d}x$, the entropy of the target |
 | oracle map | the exact flow of the target: $z = \Phi^{-1}(F(x))$ (Gaussian base) or $u = F(x)$ (uniform base) |
-| $N$ | the number of training samples (20 000) |
+| $N$ | the number of training samples (20,000) |
 | $K$, $B$ | the number of bins of a spline and its bound: the spline acts on $[-B, B]$ |
 | softplus | $\mathrm{softplus}(a) = \log(1 + e^{a}) > 0$ (`torch.nn.functional.softplus`) |
 
@@ -113,7 +113,7 @@ p(x) = \sum_k \frac{w_k}{\sqrt{2\pi}\,\sigma_k} \exp\!\left[-\frac{(x - \mu_k)^2
 F(x) = \sum_k \frac{w_k}{2} \left[1 + \mathrm{erf}\!\left(\frac{x - \mu_k}{\sqrt{2}\,\sigma_k}\right)\right],
 ```
 
-and plot the density, the CDF and the histogram of the 20 000 samples.
+and plot the density, the CDF and the histogram of the 20,000 samples.
 
 **F1.2** The oracle map $z = \Phi^{-1}(F(x))$: Gaussianize the samples, compare the histogram of $z$ with
 $\mathcal{N}(0, 1)$, make a QQ plot, and draw the map $x \mapsto z$ together with the density. Test $z$ against
@@ -432,7 +432,7 @@ $q(x \mid \theta)$ against $p(x \mid \theta)$ for a few $\theta$, and the KL aga
   a huge $\hat u$ (see the F2 hints): add a constant to the $w$ output, e.g. $w = 1 + \text{output}$, so that the
   layers start as gentle bends.
 - B2: draw the pairs without a loop: a component index for every sample from `torch.rand` compared with the weights,
-  then $x = \mu_k + \sigma_k \varepsilon$ with $\varepsilon \sim \mathcal{N}(0, 1)$. With 50 000 pairs and 8 planar
+  then $x = \mu_k + \sigma_k \varepsilon$ with $\varepsilon \sim \mathcal{N}(0, 1)$. With 50,000 pairs and 8 planar
   layers, 2000 full-batch steps take a minute or two on a CPU.
 - B2: for a fixed $\theta$, compute the KL by the trapezoidal rule on a grid (as in the F2 hints) against the
   `Mixture1D` of that $\theta$. Recall

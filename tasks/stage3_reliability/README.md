@@ -33,7 +33,7 @@ python -m pytest tests/test_reliability.py       # ends with "... passed"
 | `data/n3_chain_default.pt` | your network of N3.1 | R1 to R3 |
 | `data/n3_full_test.h5` | 5000 test events, never used for training | R1 to R3 |
 | `data/n3_full_train.h5` | the training events | R2 |
-| `data/r3_less_light.h5` | 5000 events of a detector with 10 % less light (new) | R3.4 |
+| `data/r3_less_light.h5` | 5000 events of a detector with 10% less light (new) | R3.4 |
 
 You have the first three from 2b. If something is missing, `python examples/make_npe_data.py` makes the events again,
 and N3.1 the network. The new file takes a few seconds:
@@ -63,24 +63,24 @@ name, a few sentences per question with the numbers you measured, and your code 
 
 | word | meaning |
 |---|---|
-| 68 % interval | the central 68 % of the posterior samples: 16 % of them lie below it and 16 % above |
-| credible level $\alpha$ | the probability with which an interval claims to hold the truth, here 68 % |
+| 68% interval | the central 68% of the posterior samples: 16% of them lie below it and 16% above |
+| credible level $\alpha$ | the probability with which an interval claims to hold the truth, here 68% |
 | coverage | the fraction of the events whose interval holds the truth |
 | calibrated, honest | the coverage equals the credible level, at every level |
 | overconfident | the posteriors are too narrow: the ranks pile up at both ends, and the coverage is below the level |
 | underconfident | the posteriors are too wide: the ranks pile up in the middle, and the coverage is above the level |
 | biased | the posteriors are shifted: the ranks pile up at one end, and the coverage is below the level too |
 | rank of the truth $u$ | the fraction of the posterior samples below the true value, between 0 and 1 |
-| range of chance | a fraction $p$ measured on $N$ events scatters by $\sigma_p = \sqrt{p (1 - p) / N}$; the range is $p \pm 1.96 \sigma_p$ and holds 95 % of the measurements |
+| range of chance | a fraction $p$ measured on $N$ events scatters by $\sigma_p = \sqrt{p (1 - p) / N}$; the range is $p \pm 1.96 \sigma_p$ and holds 95% of the measurements |
 | predictive check | events are simulated with parameters drawn from the posterior and compared with the observed event |
 
 All other symbols are those of [2b](../stage2b_npe/README.md#notation).
 
 ---
 
-## R1 Does 68 % mean 68 %? (about 1.5 hours)
+## R1 Does 68% mean 68%? (about 1.5 hours)
 
-<p align="center"><img src="../../docs/img/reliability/coverage_counting.gif" width="760" alt="Animation: the 68 % intervals of 100 simulated events appear one by one, colored by whether they hold the true energy, and the fraction that holds it settles at 68 %"></p>
+<p align="center"><img src="../../docs/img/reliability/coverage_counting.gif" width="760" alt="Animation: the 68% intervals of 100 simulated events appear one by one, colored by whether they hold the true energy, and the fraction that holds it settles at 68%"></p>
 
 <p align="center"><img src="../../docs/img/reliability/rank_histogram.gif" width="760" alt="Animation: for one event after another, the posterior samples below the true energy are counted, and the event drops into the histogram of the ranks"></p>
 
@@ -94,24 +94,24 @@ All other symbols are those of [2b](../stage2b_npe/README.md#notation).
 **At the meeting.** *Figure:* the rank histograms and the coverage curve of your network (R1.2, R1.3). *Why:* why is
 the histogram of the ranks flat when the posterior is right?
 
-**R1.1** *(easy)* One hundred intervals. For the test events 200 to 299, draw the 68 % interval of the energy minus
+**R1.1** *(easy)* One hundred intervals. For the test events 200 to 299, draw the 68% interval of the energy minus
 the true energy, one bar per event, and color the bars that miss the truth. How many hold it? Count in all 50 blocks of
 100 events too: how much does the count scatter? Then count all 5000 events together. Is the result compatible with
-68 %?
+68%?
 
 **R1.2** *(easy)* R1.1 tests one level, and it does not show on which side the truth is missed. The rank of the truth
 shows both: for every event, the fraction of the samples below the true value, for $x_0$, $y_0$ and $E$. Draw the
 histogram of the 5000 ranks in 20 bins with the range of chance. Is it flat?
 
 **R1.3** *(easy)* The coverage curve: for the credible levels from 0 to 1, the fraction of the events whose central
-interval holds the truth, for $x_0$, $y_0$ and $E$, with the diagonal. Read off the coverage at 68 % and at 95 %.
+interval holds the truth, for $x_0$, $y_0$ and $E$, with the diagonal. Read off the coverage at 68% and at 95%.
 
 **R1.4** *(easy)* A posterior that knows nothing. Forget the network: take 1000 draws from the prior as the
 "posterior" of every event. Make the figures of R1.2 and R1.3 for it, and compare the median width of the vertex
 posterior with that of your network. What does a coverage check tell you, and what not?
 
 **Deliverables:** the 100 intervals with the counts (R1.1); the rank histograms (R1.2); the coverage curve with the
-values at 68 % and 95 % (R1.3); the same two figures for the prior, and both widths (R1.4).
+values at 68% and 95% (R1.3); the same two figures for the prior, and both widths (R1.4).
 
 **Hints**
 - The first animation above shows R1.1 and the second one R1.2, both for events at the center of the detector with their
@@ -119,14 +119,14 @@ values at 68 % and 95 % (R1.3); the same two figures for the prior, and both wid
 - R1.1: `np.percentile(samples[..., 2], [16, 84], axis=0)` returns both ends of the interval for every event.
 - R1.1: `hit.reshape(50, 100).sum(axis=1)` counts in the 50 blocks, with `hit` true where the interval holds the truth.
   Compare the standard deviation of the 50 counts with $\sigma_p$. The range of chance is about ± 9 events for 100
-  events and about ± 1.3 % for 5000.
+  events and about ± 1.3% for 5000.
 - R1.2: `(samples < theta).mean(axis=0)` has the shape `[5000, 3]`. In a flat histogram every bin holds the fraction
   $p = 1/20$ of the events, that is 250. The range of chance is 250 ± 30, and one bin of 20 outside it is normal: this
-  is what 95 % means.
+  is what 95% means.
 - R1.3: the central interval of level $\alpha$ holds the truth when the rank lies between $(1 - \alpha)/2$ and
-  $(1 + \alpha)/2$, that is when $\lvert 2u - 1 \rvert \le \alpha$. The value at 68 % can differ from R1.1 by about
-  0.2 %, because `np.percentile` interpolates between the samples.
-- R1.3: on the diagonal you cannot see a deviation of 1 %. Draw the coverage minus the level in a second panel, with
+  $(1 + \alpha)/2$, that is when $\lvert 2u - 1 \rvert \le \alpha$. The value at 68% can differ from R1.1 by about
+  0.2%, because `np.percentile` interpolates between the samples.
+- R1.3: on the diagonal you cannot see a deviation of 1%. Draw the coverage minus the level in a second panel, with
   the range of chance. No trained network is perfect: a deviation of a few percent is a result, not a bug.
 - R1.4: draws from the prior in the shape of the samples:
   ```python
@@ -143,7 +143,7 @@ values at 68 % and 95 % (R1.3); the same two figures for the prior, and both wid
 
 **Goal:** make a network overconfident on purpose, recognize it from its ranks, and improve it.
 
-**Data:** the first 3000 and the first 30 000 events of `data/n3_full_train.h5`; the 5000 test events.
+**Data:** the first 3000 and the first 30,000 events of `data/n3_full_train.h5`; the 5000 test events.
 
 **From the package:** `AutoregressiveFlow`, `fit`, and your code of R1.
 
@@ -160,13 +160,13 @@ truth now, of the 100 and of all 5000?
 Then draw the rank histogram of $E$ for the 3000 events that it was trained on. What is different, and why must a check
 use new events?
 
-**R2.4** *(easy)* Two remedies. (a) Go back to the epoch with the lowest validation loss. (b) Train on 30 000 events
+**R2.4** *(easy)* Two remedies. (a) Go back to the epoch with the lowest validation loss. (b) Train on 30,000 events
 for 50 epochs. Draw the coverage curves of the energy for four networks in one figure: R2.1, both remedies and N3.1.
 Which remedy helps more?
 
 **Deliverables:** the loss curves with the turning point (R2.1); the intervals of both networks with their counts
 (R2.2); the rank histograms, also for the training events, and the coverage curve (R2.3); the four coverage curves with
-their values at 68 % (R2.4).
+their values at 68% (R2.4).
 
 **Hints**
 - R2.1: `restore_best=False` keeps the last epoch. By default, `fit` leaves the network in the state with the lowest
@@ -214,7 +214,7 @@ sensors had died. Draw the coverage curve of your network for these events, and 
 posterior before and after. Does the network warn you?
 
 **R3.2** *(medium)* A check that needs no truth. Take the test event 370, on the side of the sensors 4 and 5, as it is.
-Draw 200 samples from its posterior and simulate one event with each. Draw the band that holds 95 % of the simulated
+Draw 200 samples from its posterior and simulate one event with each. Draw the band that holds 95% of the simulated
 charges of every sensor, with the observed charges on top. How many of the 32 charges lie outside? How many do you
 expect?
 
@@ -222,7 +222,7 @@ expect?
 vertex and the energy move? Show both posteriors on your event display of N3.2.
 
 **R3.4** *(easy)* Ten percent less light, for example because the scintillator has aged. For the events of
-`data/r3_less_light.h5`, draw the rank histograms of $x_0$, $y_0$ and $E$ and give the coverage at 68 %. Then make the
+`data/r3_less_light.h5`, draw the rank histograms of $x_0$, $y_0$ and $E$ and give the coverage at 68%. Then make the
 predictive check for the event 52 of this file. What is wrong, and what does the check say? How would you notice the
 problem in a real experiment?
 

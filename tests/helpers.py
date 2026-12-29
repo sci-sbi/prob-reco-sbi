@@ -12,7 +12,7 @@ from prob_reco_sbi.flash import SimResult
 #: Tolerance of the statistical checks in standard deviations (the tests must pass for any seed and torch version).
 N_SIGMA = 5.0
 
-#: sqrt(n) D of the Kolmogorov-Smirnov test exceeds this value with probability below 0.1 % for a correct pdf.
+#: sqrt(n) D of the Kolmogorov-Smirnov test exceeds this value with probability below 0.1% for a correct pdf.
 KS_LIMIT = 1.95
 
 

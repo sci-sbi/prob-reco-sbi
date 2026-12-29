@@ -227,7 +227,7 @@ def describe(path: str | os.PathLike[str]) -> str:
             charge = f["response/charge"][()]
             lines.append(
                 f"  mean total charge {charge.sum(axis=1).mean():.1f} p.e. per event, "
-                f"{100 * np.mean(charge == 0):.1f} % of the sensors empty"
+                f"{100 * np.mean(charge == 0):.1f}% of the sensors empty"
             )
     return "\n".join(lines)
 

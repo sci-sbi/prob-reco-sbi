@@ -97,7 +97,7 @@ divergence $\mathrm{KL}(p \ \Vert\ q)$. Two consequences:
 
 - the expected loss cannot go below $H(p)$ (1.888 nats for the camel). The training loss itself is an average over
   $N$ samples: it fluctuates around $H(p) + \mathrm{KL}$ by about $\mathrm{std}(\log p)/\sqrt{N}$ (0.006 nats
-  for $N = 20\ 000$), so it can end below $H(p)$ by chance, and it does so systematically when the flow overfits,
+  for $N = 20{,}000$), so it can end below $H(p)$ by chance, and it does so systematically when the flow overfits,
   i.e. learns the particular samples rather than $p$. To estimate the KL divergence from the loss, subtract the loss
   of the exact density on the same samples, $-\frac{1}{N}\sum_i \log p(x_i)$, rather than $H(p)$: most of the
   fluctuation is then the same in both terms and cancels. On the training samples this estimate is still biased low,
@@ -290,7 +290,7 @@ them with a rotation of the base), and no single "correct" map exists to compare
 ## Measuring the fit
 
 **KL divergence by quadrature.** In one dimension the forward KL divergence is an ordinary integral, evaluated by
-`kl_to_truth(flow, target)` with the trapezoidal rule on 20 001 points between $\min_k(\mu_k - 10\sigma_k)$ and
+`kl_to_truth(flow, target)` with the trapezoidal rule on 20,001 points between $\min_k(\mu_k - 10\sigma_k)$ and
 $\max_k(\mu_k + 10\sigma_k)$:
 
 ```math
@@ -335,12 +335,12 @@ the map, a continuum a shallow one.
 
 <p align="center"><img src="img/flows/toy_change_of_variables.png" width="520" alt="The same picture for a 16-bin spline fitted to the camel: its density on a log scale, the learned map and the standard normal base, with two marked points and a slab of x and its image in z"></p>
 
-**The same picture on the camel.** A 16-bin spline fitted to the 20 000 samples of the camel: its density on top (the
+**The same picture on the camel.** A 16-bin spline fitted to the 20,000 samples of the camel: its density on top (the
 target dashed), the map $z = f(x)$ in the center and the base on the right. On the left flank of the spike, at
 $x_1 = -2.4$, the map is steep and $q(x_1) = \varphi(z_1)\ f'(x_1) = 0.127 \times 2.82 = 0.356$; on the right flank of
 the hump, at $x_2 = 1.2$, it is shallow and $q(x_2) = 0.347 \times 0.51 = 0.176$. Between the spike and the hump the map
 is almost flat: the slab $x \in [-1.7, -1.0]$ is squeezed into $\Delta z = 0.08$, and the model gives it the same
-probability, 2.9 %, on both axes.
+probability, 2.9%, on both axes.
 
 <p align="center"><img src="img/neuromct/flows_animation.gif" width="640" alt="Animation from NeuroMCT: the flow builds the 241Am-13C spectrum transformation by transformation"></p>
 
@@ -373,12 +373,12 @@ the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International l
 credit the article, may not use them commercially and may not distribute modified versions. The "same picture on
 the camel" figures are new figures of this course and carry its MIT license.
 
-<p align="center"><img src="img/flows/toy_conditional_spectra.png" width="760" alt="Histograms of 20 000 samples of p(x | theta) for five values of theta inside the training range, with the density of one conditional flow trained on all of them (dashed)"></p>
+<p align="center"><img src="img/flows/toy_conditional_spectra.png" width="760" alt="Histograms of 20,000 samples of p(x | theta) for five values of theta inside the training range, with the density of one conditional flow trained on all of them (dashed)"></p>
 
 **The same picture on the camel.** The family of bonus task B2, $p(x \mid \theta)$ with $\theta$ the weight of the spike
 ($\theta = 0.3$ is the camel), learned by one conditional flow: a 16-bin spline whose 47 parameters are the output of a
-small network of $\theta$, trained by maximum likelihood on 50 000 pairs with $\theta$ uniform in [0.1, 0.5]. Histograms
-of 20 000 fresh samples per $\theta$ and the flow (dashed), over three orders of magnitude: one network, five
+small network of $\theta$, trained by maximum likelihood on 50,000 pairs with $\theta$ uniform in [0.1, 0.5]. Histograms
+of 20,000 fresh samples per $\theta$ and the flow (dashed), over three orders of magnitude: one network, five
 "sources" that differ only in the weight of the spike. What the same flow says for a $\theta$ outside its training
 range is the question of bonus task B2.
 
@@ -408,7 +408,7 @@ z_learned = flow(x)[0].detach()
 z_exact, _ = oracle_map(target)(x)
 ```
 
-A 16-bin spline trained with 2000 full-batch Adam steps on 20 000 samples takes a few seconds on a CPU.
+A 16-bin spline trained with 2000 full-batch Adam steps on 20,000 samples takes a few seconds on a CPU.
 
 ## References
 
@@ -423,18 +423,18 @@ A 16-bin spline trained with 2000 full-batch Adam steps on 20 000 samples takes 
 ## Figures
 
 The reference figures of this page; the tasks ask for your own versions. Every flow in them was trained with `fit`
-on 20 000 samples of the target drawn with `seed=1` (the tasks use `seed=11`), with 2000 full-batch Adam steps and a
+on 20,000 samples of the target drawn with `seed=1` (the tasks use `seed=11`), with 2000 full-batch Adam steps and a
 learning rate of 0.01.
 
-<p align="center"><img src="img/flows/target.png" width="760" alt="Density, log-density and CDF of the camel target with its three components and a histogram of 20 000 samples"></p>
+<p align="center"><img src="img/flows/target.png" width="760" alt="Density, log-density and CDF of the camel target with its three components and a histogram of 20,000 samples"></p>
 
-**The target.** The density of the camel with its three components and a histogram of 20 000 samples, the same on a
+**The target.** The density of the camel with its three components and a histogram of 20,000 samples, the same on a
 logarithmic scale (the spike falls off fastest, the shoulder makes the right tail heavy), and the exact CDF on top of
 the empirical one.
 
 <p align="center"><img src="img/flows/oracle_map.png" width="760" alt="The oracle maps z = Phi^-1(F(x)) and u = F(x), histograms of the mapped samples and quantile-quantile plots"></p>
 
-**The oracle map.** The exact flow turns the 20 000 samples into draws from the base, $z = \Phi^{-1}(F(x))$ for the
+**The oracle map.** The exact flow turns the 20,000 samples into draws from the base, $z = \Phi^{-1}(F(x))$ for the
 Gaussian base (top) and $u = F(x)$ for the uniform base (bottom): the maps, the histograms of the mapped samples, and
 the quantile-quantile plots with the Kolmogorov-Smirnov test against the base.
 

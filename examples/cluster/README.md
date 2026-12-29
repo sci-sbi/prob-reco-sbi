@@ -63,14 +63,14 @@ Measured for the default model (`full`) on a shared server CPU in October 2026; 
 
 | job                                      | simulation time | peak memory | file size |
 |------------------------------------------|-----------------|-------------|-----------|
-| 100 000 events, 4 threads                | 34 s            | 0.76 GB     | 26 MB     |
-| 10 000 events with `--save-hits`, 8 threads | 2.6 s        | 1.3 GB      | 70 MB     |
-| 30 000 events with `--save-hits`, 8 threads | (not timed)  | 3.3 GB      | 209 MB    |
+| 100,000 events, 4 threads                | 34 s            | 0.76 GB     | 26 MB     |
+| 10,000 events with `--save-hits`, 8 threads | 2.6 s        | 1.3 GB      | 70 MB     |
+| 30,000 events with `--save-hits`, 8 threads | (not timed)  | 3.3 GB      | 209 MB    |
 
 - **Cores:** the speed grows slowly beyond a few threads (about 1100, 2900 and 4000 events per second with 1, 4 and
   8 threads), so 4 cores per job are a good choice. Pass the number of cores with `THREADS` (`--threads`).
 - **Memory:** 2 GB per job are enough without hits. The hit list is kept in memory until the file is written, so with
-  `--save-hits` keep the shards small (10 000 events) and request 3 GB.
+  `--save-hits` keep the shards small (10,000 events) and request 3 GB.
 - **GPU nodes:** set `DEVICE=cuda` and request a GPU (the commented lines in the scripts). Whether a GPU job is worth it
   for your shard size is what T0.2 finds out.
 - **Time limit:** shards of the size above finish within minutes; ask for a generous limit the first time and adjust it

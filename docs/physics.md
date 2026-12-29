@@ -144,7 +144,7 @@ a new direction:
 After a reflection the photon restarts 1 µm inside the wall.
 
 **End of the path.** A photon still in flight after `max_steps` interactions is counted as lost. With the defaults this
-does not happen in practice (0 of 2.8 × 10<sup>7</sup> photons in 10 000 events of the `full` preset).
+does not happen in practice (0 of 2.8 × 10<sup>7</sup> photons in 10,000 events of the `full` preset).
 
 | parameter              | symbol        | option                 | default   |
 |------------------------|---------------|------------------------|-----------|

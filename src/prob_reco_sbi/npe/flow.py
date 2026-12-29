@@ -368,7 +368,7 @@ class AutoregressiveFlow(PosteriorEstimator):
 
     The normalizing direction (density) is one pass; the generative direction (samples) goes coordinate by
     coordinate, each factor inverted exactly with the coordinates before it already known. With the defaults
-    (64 observations, three parameters, 8 bins) the model has 52 453 parameters.
+    (64 observations, three parameters, 8 bins) the model has 52,453 parameters.
 
     Parameters
     ----------

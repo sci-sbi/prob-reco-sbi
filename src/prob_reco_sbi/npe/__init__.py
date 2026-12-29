@@ -11,7 +11,7 @@ Quick start::
 
     theta, x = load_pairs("data/n3_full_train.h5", "charge+time")     # [310000, 3], [310000, 64]
     flow = AutoregressiveFlow(obs_dim=64)                                # three spline factors, product rule
-    validation = (theta[-10_000:], x[-10_000:])                          # the last 10 000 events of the file
+    validation = (theta[-10_000:], x[-10_000:])                          # the last 10,000 events of the file
     history = fit(flow, theta[:100_000], x[:100_000], epochs=20, validation=validation)
     samples = flow.sample(x[-1], 500)                                    # [500, 3]: x0, y0 [m], E [MeV]
 

@@ -5,7 +5,7 @@ drew ``theta`` from the prior, then ``x`` for that ``theta``. If the samples of 
 distribution, the truth has no special place among them. Two consequences can be counted over many events:
 
 * the *rank* of the truth, the fraction of samples below it, is uniform in [0, 1] (simulation-based calibration);
-* a region that holds 68 % of the samples holds the truth in 68 % of the events, and the same at every other level
+* a region that holds 68% of the samples holds the truth in 68% of the events, and the same at every other level
   (expected coverage).
 
 :func:`posterior_ranks` gives the ranks parameter by parameter and :func:`expected_coverage` the coverage of the
@@ -55,7 +55,7 @@ def posterior_ranks(samples: ArrayLike, theta: ArrayLike) -> np.ndarray:
 def expected_coverage(ranks: ArrayLike, levels: ArrayLike) -> np.ndarray:
     """Fraction of the events whose central interval holds the truth, at every credible level.
 
-    The central interval of level 0.68 leaves out 16 % of the samples on each side. It holds the truth when the rank
+    The central interval of level 0.68 leaves out 16% of the samples on each side. It holds the truth when the rank
     of the truth is between 0.16 and 0.84, that is when ``|2 rank - 1| <= 0.68``.
 
     Parameters
@@ -87,7 +87,7 @@ def density_ranks(
 ) -> np.ndarray:
     """Fraction of the posterior samples with a higher density than the truth, for every event.
 
-    The highest-density region of level 0.68 is the smallest region that holds 68 % of the posterior, for all
+    The highest-density region of level 0.68 is the smallest region that holds 68% of the posterior, for all
     parameters together. It holds the truth when this fraction is at most 0.68, so the coverage at ``level`` is
     ``np.mean(density_ranks(...) <= level)``.
 

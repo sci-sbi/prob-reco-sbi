@@ -146,7 +146,7 @@ def test_coordinate_round_trip():
 def test_first_coordinates_of_a_fresh_process_are_exact():
     """Regression test for the multi-threaded first call of a process (see prob_reco_sbi._cpu_kernels).
 
-    A process computes the coordinates of 100 000 vertices twice; the second result is the reference. Without the
+    A process computes the coordinates of 100,000 vertices twice; the second result is the reference. Without the
     warm-up at import, 31 of 120 processes under load had a wrong first result, 28 of them with nan at the wall: twelve
     processes miss such an error with a probability of 0.74^12 = 0.03. Marked slow because it starts twelve
     interpreters with 16 threads each; the continuous integration runs it.
@@ -518,7 +518,7 @@ def test_detection_probability_against_the_simulation():
 
 @pytest.mark.slow
 def test_conditional_flow_reaches_the_exact_energy_posterior():
-    """N1 in small: a 16-bin conditional flow on 20 000 events at the center, against the truncated Gamma."""
+    """N1 in small: a 16-bin conditional flow on 20,000 events at the center, against the truncated Gamma."""
     torch.manual_seed(0)
     events = generate(22_000, config=preset("full", fixed_vertex=(0.0, 0.0)), seed=31, device="cpu")
     theta, x = to_pairs(events, "q")
@@ -541,7 +541,7 @@ def test_conditional_flow_reaches_the_exact_energy_posterior():
 
 @pytest.mark.slow
 def test_chain_width_against_the_exact_posterior():
-    """N2 in small: a chain on 20 000 absorb events is at most 2.5 times wider than the exact posterior.
+    """N2 in small: a chain on 20,000 absorb events is at most 2.5 times wider than the exact posterior.
 
     The median ratio is 1.05 to 1.13 for five seeds; the lower limit 0.9 leaves room for other platforms.
     """

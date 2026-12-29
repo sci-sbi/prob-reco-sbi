@@ -111,7 +111,7 @@ On the command line (`python -m prob_reco_sbi.flash` works the same way):
 
 ```bash
 flashsim presets                                        # the physics presets and the default parameters
-flashsim generate -n 10000 --seed 1                     # 10 000 events -> data/flash_full_n10000_seed1.h5
+flashsim generate -n 10000 --seed 1                     # 10,000 events -> data/flash_full_n10000_seed1.h5
 flashsim generate --preset straight -n 2000 --seed 2 --save-hits   # straight light, every hit stored
 flashsim info data/flash_full_n10000_seed1.h5           # datasets, configuration, provenance
 flashsim generate --help                                # every option
@@ -194,7 +194,7 @@ One directory per stage, indexed in [tasks/README.md](tasks/README.md):
   of conditional flows and the exact posterior of three parameters (N2), the full detector (N3), two modes (N4) and a
   flow from a library (N5), plus the bonus tasks NB1 and NB2. The data can be made on any operating system with
   `python examples/make_npe_data.py`.
-- Stage 3, [tasks/stage3_reliability/](tasks/stage3_reliability/README.md): does 68 % mean 68 % (R1), networks that are
+- Stage 3, [tasks/stage3_reliability/](tasks/stage3_reliability/README.md): does 68% mean 68% (R1), networks that are
   too sure of themselves (R2) and a detector that differs from the simulator (R3), plus the bonus tasks RB1 to RB4.
 
 ## Stage 2a: normalizing flows in one dimension
@@ -253,7 +253,7 @@ samples = flow.sample(to_pairs(event)[1][0], 1000)  # its posterior: [1000, 3] s
 ## Stage 3: reliability of the posteriors
 
 A posterior claims how well the vertex and the energy are known. Simulated events, whose truth is known, show whether
-these claims are right: a 68 % interval should hold the truth for 68 % of the events. A real event has no known truth,
+these claims are right: a 68% interval should hold the truth for 68% of the events. A real event has no known truth,
 but events simulated from its posterior should look like it.
 
 - [docs/reliability.md](docs/reliability.md): the two checks, explained with animations: the coverage and the rank of
@@ -268,7 +268,7 @@ from prob_reco_sbi.npe import expected_coverage, posterior_ranks
 theta_test, x_test = to_pairs(generate(5000, config=preset("full"), seed=2))  # new events with known truth
 samples = flow.sample(x_test, 1000)  # [1000, 5000, 3]: 1000 posterior samples of every event
 ranks = posterior_ranks(samples, theta_test)  # the fraction of the samples below the truth
-print(expected_coverage(ranks, [0.68, 0.95]))  # how often the 68 % and the 95 % intervals hold the truth
+print(expected_coverage(ranks, [0.68, 0.95]))  # how often the 68% and the 95% intervals hold the truth
 ```
 
 ## Development
