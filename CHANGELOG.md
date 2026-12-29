@@ -38,7 +38,7 @@ Stage 3 of the course: the reliability of the posteriors.
 
 - Training could stop at its first update with a `nan` loss in a fresh process, on Linux and Windows with the MKL-backed
   CPU builds of PyTorch: the first multi-threaded call of a math function gave wrong values in the block of one thread,
-  which put vertices near the wall outside the disc. The package now runs these functions once on a single thread when
+  which put vertices near the wall outside the disk. The package now runs these functions once on a single thread when
   it is imported (before, only the simulation did).
 - GitHub showed a comma in place of the thin spaces of the formulas in the text of the docs and the task sheets.
 
@@ -154,7 +154,7 @@ First release: the toy detector "A Flash in the Dark" and its data.
 
 ### Added
 
-- `prob_reco_sbi.flash`: photon-transport simulation of a 2-D disc detector (radius 1 m, 32 sensor arcs of 0.10 m,
+- `prob_reco_sbi.flash`: photon-transport simulation of a 2-D disk detector (radius 1 m, 32 sensor arcs of 0.10 m,
   photocoverage 0.509) written in PyTorch. It runs on the CPU and uses CUDA automatically when it is available.
   - Switchable bulk absorption, Rayleigh scattering (2-D phase function 1 + cos^2) and wall reflection (diffuse or
     specular); the presets `straight`, `absorb`, `absorb-scatter` and `full` form a cumulative physics ladder, and

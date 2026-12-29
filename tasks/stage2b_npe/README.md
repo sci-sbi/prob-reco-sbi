@@ -115,7 +115,7 @@ a folder outside the repository.
 | $\theta = (x_0, y_0, E)$ | the event parameters: the vertex [m] and the energy [MeV]; in N1 only $E$ |
 | $x$ | the observations: what the network is given for one event |
 | $x_o$ | one observed event, whose posterior is asked |
-| $p(\theta)$ | the prior of stage 1: the vertex uniform in the disc, $E$ uniform in [0.5, 5] MeV |
+| $p(\theta)$ | the prior of stage 1: the vertex uniform in the disk, $E$ uniform in [0.5, 5] MeV |
 | $p(x \mid \theta)$ | the likelihood: the density of the observations, known in general only through the simulator; it has a formula in N1 and N2 |
 | simulator | the toy of stage 1 (`flashsim`): it draws observations for given parameters, $x \sim p(x \mid \theta)$ |
 | $\kappa_j(x_0, y_0)$, $\kappa = \sum_j \kappa_j$ | probability that a photon from the vertex is detected by sensor $j$; the light collection $\langle Q \rangle / (Y E)$ |

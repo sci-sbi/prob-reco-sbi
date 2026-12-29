@@ -13,7 +13,7 @@ def warm_up_cpu_kernels() -> None:
     initialization of the vector math library races between the threads; seen with the MKL-backed CPU builds of
     PyTorch). The block then has relative errors of about 2e-4. In the simulation that flips the fates of a few photons
     at the sensor edges, and every later chunk gets other random numbers. In the coordinates of a posterior model it
-    puts a vertex near the wall outside the disc, and one ``nan`` spoils the standardization of all training pairs.
+    puts a vertex near the wall outside the disk, and one ``nan`` spoils the standardization of all training pairs.
 
     One small single-threaded call of each kernel beforehand initializes the library without a race. The package does
     it once, when it is imported.

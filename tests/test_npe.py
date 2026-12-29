@@ -156,7 +156,7 @@ def test_first_coordinates_of_a_fresh_process_are_exact():
         "from prob_reco_sbi.npe import to_unbounded\n"
         "torch.set_num_threads(16)\n"
         "xy = 2 * torch.rand(130_000, 2, generator=torch.Generator().manual_seed(0)) - 1\n"
-        "xy = xy[(xy * xy).sum(-1) < 1]\n"  # uniform in the disc, without a math kernel before to_unbounded
+        "xy = xy[(xy * xy).sum(-1) < 1]\n"  # uniform in the disk, without a math kernel before to_unbounded
         "first, second = to_unbounded(xy)[0], to_unbounded(xy)[0]\n"
         "print(int((first != second).sum()))\n"
     )

@@ -55,10 +55,10 @@ For background on simulation-based inference, see K. Cranmer, J. Brehmer and G. 
 ## The toy detector
 
 <p align="center">
-  <img src="docs/img/detector.png" width="640" alt="Sketch of the toy detector: a disc with 32 photosensor arcs on its wall">
+  <img src="docs/img/detector.png" width="640" alt="Sketch of the toy detector: a disk with 32 photosensor arcs on its wall">
 </p>
 
-A disc of radius 1 m carries 32 photosensors on its wall. An event at the vertex $(x_0, y_0)$ with the energy $E$ emits
+A disk of radius 1 m carries 32 photosensors on its wall. An event at the vertex $(x_0, y_0)$ with the energy $E$ emits
 on average 1000 photons per MeV, in random directions, at an unknown time $t_0$. Every photon is tracked until its fate.
 On the way it can undergo four processes:
 
@@ -82,7 +82,7 @@ course. The model, with all equations, is in [docs/physics.md](docs/physics.md).
 | wall reflectivity $\rho$          | 0.5, diffuse (Lambertian)                            |
 | detection efficiency, time jitter | 1.0, 1 ns                                            |
 | dark noise                        | off (rate per sensor; readout window 100 ns)         |
-| prior                             | vertex uniform in the disc; $E$ uniform in [0.5, 5] MeV; $t_0$ uniform in [0, 10] ns |
+| prior                             | vertex uniform in the disk; $E$ uniform in [0.5, 5] MeV; $t_0$ uniform in [0, 10] ns |
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # Physics of the toy detector
 
-"A Flash in the Dark" is a two-dimensional toy model of a scintillation detector. A point-like event inside a disc
+"A Flash in the Dark" is a two-dimensional toy model of a scintillation detector. A point-like event inside a disk
 emits photons, every photon is tracked through the detector until it is detected, absorbed or lost, and the
 photosensors on the wall record what arrives. This page defines the model as implemented in `prob_reco_sbi.flash`
 (since version 0.1.0). The defaults are those of the `full` preset. The data files are described in
@@ -21,7 +21,7 @@ The center of the detector is the origin. Angles are measured counter-clockwise 
 
 ## Detector
 
-The detector is a disc of radius $R$ whose wall carries $M$ identical photosensors. Sensor $j = 0, \dots, M-1$ is the
+The detector is a disk of radius $R$ whose wall carries $M$ identical photosensors. Sensor $j = 0, \dots, M-1$ is the
 wall arc of length $a$ centered at the angle
 
 ```math
@@ -52,12 +52,12 @@ An event has the parameters $\theta = (x_0, y_0, E)$: the vertex and the deposit
 nuisance parameter: it is simulated, but a reconstruction does not know it. The prior is
 
 ```math
-(x_0, y_0) \sim \text{uniform in the disc } r_0 = \sqrt{x_0^2 + y_0^2} \le r_\mathrm{max}, \qquad
+(x_0, y_0) \sim \text{uniform in the disk } r_0 = \sqrt{x_0^2 + y_0^2} \le r_\mathrm{max}, \qquad
 E \sim \mathcal{U}(E_\mathrm{min}, E_\mathrm{max}), \qquad
 t_0 \sim \mathcal{U}(t_{0,\mathrm{min}}, t_{0,\mathrm{max}}),
 ```
 
-where "uniform in the disc" means the same density per unit area everywhere inside $r_0 \le r_\mathrm{max}$.
+where "uniform in the disk" means the same density per unit area everywhere inside $r_0 \le r_\mathrm{max}$.
 
 | parameter                    | option                  | default    | unit |
 |------------------------------|-------------------------|------------|------|

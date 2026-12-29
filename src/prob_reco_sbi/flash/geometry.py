@@ -1,6 +1,6 @@
 """Detector geometry: sensor positions, the sensor lookup on the wall and the distance to the wall.
 
-The detector is a disc of radius ``R``. Sensor ``j`` is the wall arc centered at ``phi_j = 2 pi j / M`` with angular
+The detector is a disk of radius ``R``. Sensor ``j`` is the wall arc centered at ``phi_j = 2 pi j / M`` with angular
 half-width ``a / (2 R)``. The NumPy helpers (:func:`sensor_phi`, :func:`sensor_positions`, :func:`sensor_edges`,
 :func:`sensor_arcs`) are meant for drawing; the torch functions (:func:`sensor_at`, :func:`distance_to_wall`) are used
 by the photon transport and work on any device.
@@ -118,7 +118,7 @@ def sensor_at(phi: torch.Tensor, geometry: Geometry) -> tuple[torch.Tensor, torc
 def distance_to_wall(
     x: torch.Tensor, y: torch.Tensor, ux: torch.Tensor, uy: torch.Tensor, radius: float
 ) -> torch.Tensor:
-    """Distance from points inside the disc to the wall along unit directions.
+    """Distance from points inside the disk to the wall along unit directions.
 
     The wall point ``p + s u`` satisfies ``|p + s u|^2 = R^2``, i.e. ``s^2 + 2 b s + c = 0`` with ``b = p . u`` and
     ``c = |p|^2 - R^2 <= 0``, whose positive root is ``s = -b + sqrt(b^2 - c)``. The result is clipped at 0 so that a

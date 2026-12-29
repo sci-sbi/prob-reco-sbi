@@ -17,7 +17,7 @@ and the likelihood of an event is the product of the Poisson probabilities. Its 
 * :func:`grid_posterior`: the exact posterior of one event of ``straight`` or ``absorb`` on a grid of vertices; the
   product of the Poisson factors splits into a multinomial of the pattern and a Poisson of ``Q``::
 
-      p(x0, y0 | n) ~ prod_j (kappa_j / kappa)^{n_j} * int Poisson(Q; Y kappa E) p(E) dE      (flat prior in the disc)
+      p(x0, y0 | n) ~ prod_j (kappa_j / kappa)^{n_j} * int Poisson(Q; Y kappa E) p(E) dE      (flat prior in the disk)
 
 * :func:`credible_levels`: the density levels of the highest-density regions, e.g. for 68% and 95% contours.
 """
@@ -394,10 +394,10 @@ def grid_posterior(
 ) -> GridPosterior:
     """Return the exact posterior of one event of ``straight`` or ``absorb``: vertex on a grid, energy analytic.
 
-    A coarse pass over the whole disc (step ``coarse_step``) finds the posterior. Quick passes on a 61 x 61 grid,
+    A coarse pass over the whole disk (step ``coarse_step``) finds the posterior. Quick passes on a 61 x 61 grid,
     turned to the radial and tangential directions of the vertex, then fit its window: widened until it holds the
     posterior, then shrunk to the range that leaves 1e-7 of the mass outside on each side. The final grid has
-    ``n_grid x n_grid`` points in that window. The prior is the one of ``config``: the vertex uniform in the disc,
+    ``n_grid x n_grid`` points in that window. The prior is the one of ``config``: the vertex uniform in the disk,
     the energy uniform in its range. The energy is integrated analytically at every grid point
     (:func:`energy_evidence`); its moments and its marginal density follow from the truncated Gamma distributions.
 
@@ -432,7 +432,7 @@ def grid_posterior(
     r_max = config.prior.r_max
     lo, hi, light_yield = _energy_setup(config, None)
 
-    # coarse pass over the disc
+    # coarse pass over the disk
     axis = np.arange(-r_max, r_max + coarse_step / 2, coarse_step)
     gx, gy = (v.ravel() for v in np.meshgrid(axis, axis, indexing="ij"))
     keep = gx**2 + gy**2 < r_max**2

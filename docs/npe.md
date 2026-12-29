@@ -162,7 +162,7 @@ before it, and its parameters head returns the parameters of its spline.
 <p align="center"><img src="img/npe/chain_sampling.gif" width="760" alt="Animation: 500 base points become x0, then y0, then E, and the cloud moves step by step onto the posterior"></p>
 
 **The generative direction.** 500 points of the base become $x_0$, then $y_0$, then $E$: step by step the cloud moves
-onto the posterior, on the disc and on the energy axis.
+onto the posterior, on the disk and on the energy axis.
 
 <p align="center"><img src="img/npe/posterior_training.gif" width="760" alt="Animation: the posterior samples of one event on the event display, epoch by epoch, from the prior to the vertex"></p>
 
@@ -191,7 +191,7 @@ $p = (E - E_\mathrm{min}) / (E_\mathrm{max} - E_\mathrm{min})$,
 
 and standardizes the result with the means and standard deviations of the training pairs: $\tilde\theta$. The
 Jacobian of this fixed map enters $\hat p$: it is the last factor in the formula of the chain. The inverse map sends
-every point of the plane back inside the disc and every real number back inside the energy range.
+every point of the plane back inside the disk and every real number back inside the energy range.
 
 ```python
 from prob_reco_sbi.npe import AutoregressiveFlow, energy_to_unbounded, from_unbounded, to_unbounded
@@ -202,9 +202,9 @@ u, log_det = energy_to_unbounded(energy)  # the energy alone (N1)
 flow = AutoregressiveFlow(obs_dim=64, unbounded=False)  # without the map: the flows act on standardized theta
 ```
 
-<p align="center"><img src="img/npe/coordinates_map.png" width="760" alt="The disc and the energy range mapped to unbounded coordinates: a grid and the prior edge before and after the map"></p>
+<p align="center"><img src="img/npe/coordinates_map.png" width="760" alt="The disk and the energy range mapped to unbounded coordinates: a grid and the prior edge before and after the map"></p>
 
-**The map.** The disc and the energy range before and after the map to unbounded coordinates, with circles of
+**The map.** The disk and the energy range before and after the map to unbounded coordinates, with circles of
 constant radius, values of the energy and samples of the prior: the wall and the energy limits move to infinity.
 
 ## The exact references
@@ -273,7 +273,7 @@ Only the second factor depends on $E$. With the flat priors, the integral over $
 ```math
 p(x_0, y_0 \mid x) \propto \prod_j \left(\frac{\kappa_j}{\kappa}\right)^{n_j}
 \frac{P(Q + 1, Y \kappa E_\mathrm{max}) - P(Q + 1, Y \kappa E_\mathrm{min})}{Y \kappa\, (E_\mathrm{max} - E_\mathrm{min})}
-\qquad \text{inside the disc},
+\qquad \text{inside the disk},
 ```
 
 with $\kappa_j$ and $\kappa$ taken at $(x_0, y_0)$. At a fixed vertex the energy posterior is the one of the previous
@@ -289,7 +289,7 @@ exact = grid_posterior(charge, "absorb")  # one event: density on a grid, poster
 levels = credible_levels(exact.density, [0.68, 0.95])  # density levels of the 68% and 95% regions
 ```
 
-`grid_posterior` finds the posterior with a coarse pass over the disc and then puts a fine grid on it, turned to the
+`grid_posterior` finds the posterior with a coarse pass over the disk and then puts a fine grid on it, turned to the
 radial and tangential directions of the vertex; it takes about a second per event. The 68% region is where the
 density lies above the level at which the region holds 68% of the probability; its edge is a contour.
 

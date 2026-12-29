@@ -1,6 +1,6 @@
 """Fixed transforms of the event parameters to unbounded coordinates, with their inverses and log-Jacobians.
 
-The prior of the event parameters has edges: the vertex lies in the disc ``r0 <= R`` and the energy in
+The prior of the event parameters has edges: the vertex lies in the disk ``r0 <= R`` and the energy in
 ``[E_min, E_max]``. Flows with a normal base put some probability everywhere, so before the flows the parameters are
 stretched until the edges lie at infinity::
 
@@ -44,7 +44,7 @@ __all__ = [
     "vertex_to_unbounded",
 ]
 
-#: The prior of stage 1: the vertex in the disc of radius 1 m, the energy in [0.5, 5] MeV.
+#: The prior of stage 1: the vertex in the disk of radius 1 m, the energy in [0.5, 5] MeV.
 R_MAX = 1.0
 ENERGY_RANGE = (0.5, 5.0)
 
@@ -79,7 +79,7 @@ def _tanh_ratio(s2: Tensor) -> Tensor:
 
 
 def vertex_to_unbounded(vertex: TensorLike, r_max: float = R_MAX) -> tuple[Tensor, Tensor]:
-    """Map vertices in the disc ``r0 <= R`` to the plane: ``u = artanh(r0 / R) (x0, y0) / r0``.
+    """Map vertices in the disk ``r0 <= R`` to the plane: ``u = artanh(r0 / R) (x0, y0) / r0``.
 
     Parameters
     ----------
@@ -87,7 +87,7 @@ def vertex_to_unbounded(vertex: TensorLike, r_max: float = R_MAX) -> tuple[Tenso
         Vertices ``(x0, y0)`` [m], shape ``[..., 2]``. Values at or beyond the wall are clamped to
         ``r0 = (1 - 1e-6) R``.
     r_max
-        Radius ``R`` of the disc [m].
+        Radius ``R`` of the disk [m].
 
     Returns
     -------
@@ -104,7 +104,7 @@ def vertex_to_unbounded(vertex: TensorLike, r_max: float = R_MAX) -> tuple[Tenso
 
 
 def vertex_from_unbounded(u: TensorLike, r_max: float = R_MAX) -> Tensor:
-    """Inverse of :func:`vertex_to_unbounded`: ``(x0, y0) = R tanh(|u|) u / |u|``, always inside the disc."""
+    """Inverse of :func:`vertex_to_unbounded`: ``(x0, y0) = R tanh(|u|) u / |u|``, always inside the disk."""
     u_t = _tensor(u)
     return u_t * r_max * _tanh_ratio((u_t * u_t).sum(-1)).unsqueeze(-1)
 
@@ -158,7 +158,7 @@ def to_unbounded(
         Event parameters, shape ``[..., 3]`` for ``(x0, y0, E)``, ``[..., 2]`` for ``(x0, y0)`` or ``[..., 1]`` for
         ``(E,)``; vertices in m, energies in MeV.
     r_max
-        Radius ``R`` of the prior disc [m].
+        Radius ``R`` of the prior disk [m].
     energy_range
         The limits ``(E_min, E_max)`` of the energy prior [MeV].
 

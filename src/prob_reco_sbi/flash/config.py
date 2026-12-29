@@ -2,7 +2,7 @@
 
 A configuration is a frozen :class:`SimConfig` made of four parts:
 
-* :class:`Geometry`: disc radius and the photosensor arcs on the wall;
+* :class:`Geometry`: disk radius and the photosensor arcs on the wall;
 * :class:`Optics`: light yield, speed of light and the three switchable processes (absorption, Rayleigh scattering,
   wall reflection);
 * :class:`Readout`: detection efficiency, time jitter and dark noise of the sensors;
@@ -98,7 +98,7 @@ class _Part:
 
 @dataclass(frozen=True)
 class Geometry(_Part):
-    """Disc detector with photosensor arcs on its wall.
+    """Disk detector with photosensor arcs on its wall.
 
     Sensor ``j`` (``j = 0 ... n_sensors - 1``) is centered at the angle ``phi_j = 2 pi j / n_sensors`` and covers the
     arc ``|phi - phi_j| <= sensor_width / (2 radius)``. The photocoverage is ``n_sensors * sensor_width / (2 pi R)``
@@ -203,12 +203,12 @@ class Readout(_Part):
 class Prior(_Part):
     """Distribution of the event parameters theta = (x0, y0, E) and of the event time t0.
 
-    The vertex is uniform in the disc ``r <= r_max`` (the same density per unit area), the energy is uniform in
+    The vertex is uniform in the disk ``r <= r_max`` (the same density per unit area), the energy is uniform in
     ``[energy_min, energy_max]`` and the event time uniform in ``[t0_min, t0_max]``. ``fixed_vertex`` and
     ``fixed_energy`` replace the corresponding distribution by a single value (to simulate the same theta many times).
     """
 
-    r_max: float = _param(1.0, "maximum vertex radius (the vertex is uniform in the disc r <= r_max)", "m")
+    r_max: float = _param(1.0, "maximum vertex radius (the vertex is uniform in the disk r <= r_max)", "m")
     energy_min: float = _param(0.5, "lower end of the uniform energy prior", "MeV")
     energy_max: float = _param(5.0, "upper end of the uniform energy prior", "MeV")
     t0_min: float = _param(0.0, "lower end of the uniform prior of the event time t0", "ns")

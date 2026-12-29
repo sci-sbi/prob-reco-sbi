@@ -261,7 +261,7 @@ Answer T3.3 in a few sentences and refer to your figures.
 
 **Goal:** draw single events so that the eye sees what the network will see.
 
-**T4.1** The disc with the sensors colored by their charge, the true vertex and the charge barycenter, with $E$,
+**T4.1** The disk with the sensors colored by their charge, the true vertex and the charge barycenter, with $E$,
 $r_0$ and $Q$ in the title.
 
 **T4.2** Add the timing, in a second panel or as a polar plot.
@@ -289,7 +289,7 @@ the same event.)
 **Hints**
 - `sensor_arcs(data.config.geometry)` returns points along every sensor arc. Draw all sensors with the same size, so that
   only their color carries the charge (dark for no light, bright for much light), and add a color bar with its label.
-- Use different markers for the true vertex and the barycenter, and a legend outside the disc.
+- Use different markers for the true vertex and the barycenter, and a legend outside the disk.
 - T4.2: relative times (the second half of `network_input`) or first times as color, with empty sensors in a neutral
   color; or $n_j$ and $\tau_j$ against the sensor angle.
 - T4.3: `data.tracks.of_event(event_id)` gives the tracks of one event, `data.tracks.polyline(k)` the points and their

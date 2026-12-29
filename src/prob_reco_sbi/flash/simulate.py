@@ -84,7 +84,7 @@ def sample_prior(
 ) -> dict[str, np.ndarray]:
     """Draw event parameters from the prior.
 
-    The vertex is uniform in the disc ``r <= r_max`` (the same density per unit area everywhere), the energy and t0 are
+    The vertex is uniform in the disk ``r <= r_max`` (the same density per unit area everywhere), the energy and t0 are
     uniform in their ranges. Fixed values in the prior replace the corresponding distributions (the random numbers are
     drawn anyway, so the other parameters do not change).
 

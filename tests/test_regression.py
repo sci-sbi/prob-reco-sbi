@@ -68,7 +68,7 @@ def ratio(numerator, denominator):
 
 @pytest.fixture(scope="module")
 def uniform_events():
-    """Vertices uniform in the disc."""
+    """Vertices uniform in the disk."""
     theta = sample_prior(60_000, preset("full"), 101)
     return theta["x"], theta["y"]
 
@@ -103,7 +103,7 @@ def categories(data: SimResult):
 
 @needs_reference
 def test_disc_composition_and_delays(uniform_events):
-    """Shares of direct, scattered and reflected light and their mean delays, averaged over the disc at 2 MeV."""
+    """Shares of direct, scattered and reflected light and their mean delays, averaged over the disk at 2 MeV."""
     assert REFERENCE is not None
     ref = REFERENCE["disc_2MeV"]
     x, y = (v[:6000] for v in uniform_events)
