@@ -320,7 +320,7 @@ def test_fit_with_explicit_validation_and_errors():
     history = fit(model, theta[:300], x[:300], epochs=1, validation=(theta[300:], x[300:]))
     assert (history.n_train, history.n_val) == (300, 100)
     bad = theta.clone()
-    bad[5] = 7.0  # outside the prior of the model: log q^ = -inf
+    bad[5] = 7.0  # outside the prior of the model: log p_hat = -inf
     with pytest.raises(FloatingPointError, match="loss is"):
         fit(model, bad, x, epochs=1, standardize=False, val_fraction=0)
 

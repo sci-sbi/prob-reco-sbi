@@ -1,9 +1,9 @@
 # Tasks: Normalizing flows in one dimension
 
 In the next stage a neural network learns the posterior distribution of the event parameters from simulated events,
-and it describes this distribution with a normalizing flow. These tasks introduce flows where everything can be drawn
+and it describes this distribution with normalizing flows. These tasks introduce the flows where everything can be drawn
 and compared with the exact answer: one dimension. You learn a known distribution from its samples, first with flows
-that you write yourself and then with the spline flow of the package, and you measure how close every flow comes to
+that you write yourself and then with the spline flow of the package, and you measure how close every model comes to
 the truth.
 
 - **Core tasks:** F1 to F6 (about 8 hours). **Bonus:** B1 and B2.
@@ -48,7 +48,7 @@ seeds down.
 
 **The training budget.** Start with 2000 Adam steps at the learning rate $10^{-2}$, with all 20,000 samples in every
 step (full batch). This is a starting point, not a rule: if the loss is still falling at the end, train longer and say
-so, and give two flows the same budget whenever you compare them.
+so, and give two models the same budget whenever you compare them.
 
 **The initial parameters.** Planar and radial layers start from random parameters: call `torch.manual_seed(...)`
 before you create them and note the seed. A spline (`RQSpline`) starts as the identity and needs no seed. For your
@@ -72,7 +72,7 @@ against the loss on held-out samples (`split` and `fit(..., x_val=...)`); the tr
 parameters.
 
 **Figure checklist.** A figure should be readable on its own: axis labels with units (KL divergences in nats), a
-legend that does not hide the data, and a title or caption that says what is shown (the flow, its number of layers or
+legend that does not hide the data, and a title or caption that says what is shown (the flows, their number of layers or
 bins, the number of samples and of training steps). Draw the truth wherever it exists (the target density, the oracle
 map, the base), so that the eye can compare with it. KL divergences span orders of magnitude: plot them on a log axis.
 
@@ -84,14 +84,15 @@ a folder outside the repository.
 | symbol | meaning |
 |--------|---------|
 | $p(x)$, $F(x)$ | the target: its density and its cumulative distribution function (CDF) |
-| $q(x)$ | the density of the flow (the model) |
-| $f$ | the map of the flow, strictly increasing: $z = f(x)$; a stack of layers is $f = f_L \circ \dots \circ f_1$ |
+| $\hat p(x)$ | the density of the flows (the model): the hat marks the density that a network returns |
+| $f$ | the map of the flows, strictly increasing: $z = f(x)$; a stack of layers is $f = f_{N_\mathrm{flows}} \circ \dots \circ f_1$ |
+| $N_\mathrm{flows}$ | the number of layers in a stack; every layer is one flow |
 | $z$ | the variable of a Gaussian base, $z \sim \mathcal{N}(0, 1)$, with the density $\varphi$ and the CDF $\Phi$ |
 | $u$ | the variable of a uniform base, $u \sim \mathcal{U}(0, 1)$ (in F2, $u$ and $\hat u$ are the parameters of the planar layer, as in the paper) |
 | $p_Z$, $p_U$ | the density of the base: Gaussian ($p_Z = \varphi$) or uniform ($p_U$) |
-| $\mathrm{KL}(p \ \Vert\ q)$ | $\int p \log(p/q)\ \mathrm{d}x \ge 0$, the forward Kullback-Leibler divergence in nats |
+| $D_\mathrm{KL}(p \parallel \hat p)$ | $\int p \log(p/\hat p)\ \mathrm{d}x \ge 0$, the forward Kullback-Leibler divergence in nats |
 | $H(p)$ | $-\int p(x) \log p(x)\ \mathrm{d}x$, the entropy of the target |
-| oracle map | the exact flow of the target: $z = \Phi^{-1}(F(x))$ (Gaussian base) or $u = F(x)$ (uniform base) |
+| oracle map | the exact map of the target: $z = \Phi^{-1}(F(x))$ (Gaussian base) or $u = F(x)$ (uniform base) |
 | $N$ | the number of training samples (20,000) |
 | $K$, $B$ | the number of bins of a spline and its bound: the spline acts on $[-B, B]$ |
 | softplus | $\mathrm{softplus}(a) = \log(1 + e^{a}) > 0$ (`torch.nn.functional.softplus`) |
@@ -100,7 +101,7 @@ a folder outside the repository.
 
 ## F1 The target and the oracle map (about 1 hour)
 
-**Goal:** know the target exactly, and see that in one dimension the best possible flow is known in closed form.
+**Goal:** know the target exactly, and see that in one dimension the best possible map is known in closed form.
 
 **From the package:** the parameters and the samples (`CAMEL`, `camel()`); `target.pdf`, `target.cdf`,
 `target.quantile` and `oracle_map` only to check your own functions; the diagnostics `qq_points` and `ks_statistic`.
@@ -122,7 +123,7 @@ against $F$?
 
 **F1.3** The uniform base: show that $u = F(x)$ is flat. Then run the map backwards: turn uniform random numbers into
 samples of $p$ with $x = F^{-1}(u)$ (inverse-transform sampling) and compare them with the target. This is what
-"sampling from a flow" means.
+"sampling from normalizing flows" means.
 
 **Deliverables:** the density, the CDF and the histogram (F1.1); the histogram of $z$ with $\mathcal{N}(0, 1)$, the
 QQ plot and the map (F1.2); the histogram of $u$, and the samples made from uniform numbers against the target (F1.3).
@@ -144,32 +145,33 @@ QQ plot and the map (F1.2); the histogram of $u$, and the samples made from unif
 
 ## F2 Affine and planar flows, by hand (about 2 hours)
 
-**Goal:** write the maximum-likelihood training of a flow yourself, and see what a simple layer can and cannot do.
+**Goal:** write the maximum likelihood training of normalizing flows yourself, and see what a simple layer can and
+cannot do.
 
 **From the package:** the samples, `oracle_map`, the diagnostics and `invert_monotone`. Write the transforms, the
 log-density, the loss and the training loop yourself (not with `fit`, `Affine` or `Planar`). To use `kl_to_truth` with
 your own layers, make them subclasses of `Transform` and put them into a `Flow` (see the hints). In F2.3, the package's
 `Planar`, `Flow` and `fit` are the comparison for your own results.
 
-**F2.1** Write the training loop. A flow maps $x$ to $z = f(x)$ with a strictly increasing $f$; with a standard
-normal base its density is
+**F2.1** Write the training loop. The flows map $x$ to $z = f(x)$ with a strictly increasing $f$; with a standard
+normal base their density is
 
 ```math
-\log q(x) = \log \varphi\big(f(x)\big) + \log f'(x), \qquad
+\log \hat p(x) = \log \varphi\big(f(x)\big) + \log f'(x), \qquad
 \log \varphi(z) = -\tfrac{1}{2} z^2 - \tfrac{1}{2}\log(2\pi).
 ```
 
-For a stack $f = f_L \circ \dots \circ f_1$, with $z_0 = x$ and $z_l = f_l(z_{l-1})$, the log-derivatives add up:
-$\log f'(x) = \sum_l \log f_l'(z_{l-1})$. Training minimizes the mean negative log-likelihood of the samples with Adam
-(`torch.optim.Adam`),
+For a stack $f = f_{N_\mathrm{flows}} \circ \dots \circ f_1$, with $z_0 = x$ and $z_l = f_l(z_{l-1})$, the
+log-derivatives add up: $\log f'(x) = \sum_l \log f_l'(z_{l-1})$. Training minimizes the mean negative log-likelihood of
+the samples with Adam (`torch.optim.Adam`),
 
 ```math
-\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \log q(x_i) \;\to\; H(p) + \mathrm{KL}(p \,\Vert\, q) \quad (N \to \infty).
+L = -\frac{1}{N} \sum_{i=1}^{N} \log \hat p(x_i) \;\to\; H(p) + D_\mathrm{KL}(p \parallel \hat p) \quad (N \to \infty).
 ```
 
 Fit an affine flow, $z = e^{s} x + t$ with $\log f'(x) = s$ (the scale $e^{s}$ is positive for every $s$, so the map is
-always invertible): plot the loss against the step and $q$ against $p$, and compute $\mathrm{KL}(p \ \Vert\ q)$. An
-affine flow cannot learn the camel: where does its KL floor come from?
+always invertible): plot the loss against the step and $\hat p$ against $p$, and compute
+$D_\mathrm{KL}(p \parallel \hat p)$. An affine flow cannot learn the camel: where does its KL floor come from?
 
 **F2.2** Implement the planar transform (Rezende and Mohamed, 2015) in one dimension,
 
@@ -187,14 +189,14 @@ $u$, $w$, $b$ and use
 
 so that $\hat u w = m(w u) > -1$ for every $u$ and $w$. Check your layer before you train it: its log-derivative
 against a finite difference, and its inverse (bisection, see the hints) against the forward map. Fit one layer: what
-does it do to the base density? Show the map, $q$ against $p$, and the KL.
+does it do to the base density? Show the map, $\hat p$ against $p$, and the KL.
 
 **F2.3** Stacks of 2, 4, 8 and 16 planar layers: the KL against the depth (with the single layer of F2.2), and the
-learned map against the oracle map. Then train stacks of `flows1d.Planar` of the same depths with `fit` and the same
+trained map against the oracle map. Then train stacks of `flows1d.Planar` of the same depths with `fit` and the same
 budget, and compare them with yours.
 
-**Deliverables:** the loss curve and $q$ against $p$ for the affine flow (F2.1) and for one planar layer (F2.2); the
-KL against the depth, yours and the package's in one figure, and the learned maps against the oracle (F2.3).
+**Deliverables:** the loss curve and $\hat p$ against $p$ for the affine flow (F2.1) and for one planar layer (F2.2);
+the KL against the depth, yours and the package's in one figure, and the trained maps against the oracle (F2.3).
 
 **Hints**
 - A layer written as a subclass of `Transform` (a `torch.nn.Module`) can be put into a `Flow`, and then `kl_to_truth`
@@ -228,11 +230,11 @@ KL against the depth, yours and the package's in one figure, and the learned map
 - The initialization matters: try a few seeds of the initial parameters and report the spread of the KL, not one value.
   For the deepest stacks, look at the largest $|\hat u|$ of the initial layers and at the loss curve: a stack that
   starts far from the data may need more steps.
-- F2.3: `fit` trains in float32 (it converts the samples to the type of the flow), while a loop of your own on the
+- F2.3: `fit` trains in float32 (it converts the samples to the type of the model), while a loop of your own on the
   float64 samples runs in float64. From the same initial parameters the two agree for a few layers, but deep stacks
   can end in different optima: compare the spread over seeds, not single values.
 - In one dimension the increasing map that turns $p$ into the base is unique (see
-  [docs/flows.md](../../docs/flows.md#the-oracle-map-the-exact-answer-in-one-dimension)): every good flow approximates
+  [docs/flows.md](../../docs/flows.md#the-oracle-map-the-exact-answer-in-one-dimension)): every good model approximates
   the same curve $\Phi^{-1}(F(x))$. Draw both maps on a grid, and their difference.
 
 ## F3 Radial flows, by hand (about 1.5 hours)
@@ -257,8 +259,8 @@ $\hat\beta > -\hat\alpha$. Train the unconstrained parameters $x_0$, $\alpha$, $
 \hat\alpha = \mathrm{softplus}(\alpha), \qquad \hat\beta = -\hat\alpha + \mathrm{softplus}(\beta).
 ```
 
-Check the layer as in F2.2 and fit one layer: what does it do to the base density? Show the map, $q$ against $p$, and
-the KL.
+Check the layer as in F2.2 and fit one layer: what does it do to the base density? Show the map, $\hat p$ against $p$,
+and the KL.
 
 **F3.2** The KL against the depth (1, 2, 4, 8 and 16 layers) as in F2.3, with stacks of `flows1d.Radial` as the
 comparison.
@@ -266,12 +268,12 @@ comparison.
 **F3.3** Planar against radial flows with the same number of parameters (3 per layer for both): which family handles
 the narrow spike, which the heavy right tail, and why?
 
-**Deliverables:** the map and $q$ against $p$ for one radial layer (F3.1); the KL against the depth for both families
-in one figure (F3.2); a figure that shows where each family fails, with a few sentences (F3.3).
+**Deliverables:** the map and $\hat p$ against $p$ for one radial layer (F3.1); the KL against the depth for both
+families in one figure (F3.2); a figure that shows where each family fails, with a few sentences (F3.3).
 
 **Hints**
 - The inverse: $|z - x| < |\hat\beta|$, so the bracket is $[z - |\hat\beta|, z + |\hat\beta|]$.
-- F3.3: look at $\log q - \log p$ and at the map residual (learned minus oracle) on a grid, separately around the
+- F3.3: look at $\log \hat p - \log p$ and at the map residual (trained minus oracle) on a grid, separately around the
   spike ($x$ near $-2.2$) and far in the right tail. Compare the widths of the components ($\sigma_k$ from 0.25 to
   1.4) with the region over which one layer changes the map, and look at what a layer does far away from it.
 
@@ -300,30 +302,31 @@ print(flow.n_params, kl_to_truth(flow, target))  # number of parameters; KL in n
 **F4.1** Fit splines with 4, 8, 16 and 32 bins: the KL against the number of bins and against the number of
 parameters, the latter in one figure with the planar and radial stacks of F2.3 and F3.2.
 
-**F4.2** The learned map against the oracle: where is the residual (in the tails, between the modes, at the spike)?
+**F4.2** The trained map against the oracle: where is the residual (in the tails, between the modes, at the spike)?
 
 **F4.3** The bound $B$: fit 16-bin splines with a few bounds (e.g. 2, 3, 5 and 10) and compare samples drawn from the
-flow with the target, in particular beyond the bound. What does a too small $B$ do, and why?
+model with the target, in particular beyond the bound. What does a too small $B$ do, and why?
 
 **Deliverables:** the KL against the number of parameters for the three families (F4.1); the map residual, with the
-density for reference (F4.2); histograms of flow samples against the target for several bounds, and the KL against $B$
+density for reference (F4.2); histograms of model samples against the target for several bounds, and the KL against $B$
 (F4.3).
 
 **Hints**
-- `flow.n_params` counts the parameters of any flow, and `history.seconds` is the wall time of the fit. `flow(x)`
+- `flow.n_params` counts the parameters of any model, and `history.seconds` is the wall time of the fit. `flow(x)`
   returns $z$ and $\log f'(x)$ (call `.detach()` before plotting); `oracle_map(target)(x)` returns the exact pair.
 - `flow.transforms[0].knots()` returns the knots $x_k$, $y_k$ and the derivatives $d_k$ of the spline: draw the knots
   on the map (they carry the gradient graph of the parameters: call `.detach()` before plotting).
-- F4.3: what is $f(x)$ for $|x| > B$, and therefore $q(x)$ there? `flow.sample(20_000, seed=...)` draws samples from
-  the flow; histograms on a log axis show the tails. Optional: is a very large bound (e.g. 50 with 16 bins) better?
+- F4.3: what is $f(x)$ for $|x| > B$, and therefore $\hat p(x)$ there? `flow.sample(20_000, seed=...)` draws samples
+  from the model; histograms on a log axis show the tails. Optional: is a very large bound (e.g. 50 with 16 bins)
+  better?
 
 ## F5 The uniform base (about 1 hour)
 
-**Goal:** the base is a choice too: the same flow with a uniform base instead of a Gaussian one.
+**Goal:** the base is a choice too: the same spline with a uniform base instead of a Gaussian one.
 
 **From the package:** everything, in particular `Uniform`, `Sigmoid` and `Flow`.
 
-With the base $\mathcal{U}(0, 1)$, $\log p_U(u) = 0$ for $0 \le u \le 1$ and $-\infty$ outside. The package's flow for
+With the base $\mathcal{U}(0, 1)$, $\log p_U(u) = 0$ for $0 \le u \le 1$ and $-\infty$ outside. The package's model for
 this base ends with a logistic layer,
 
 ```math
@@ -337,11 +340,11 @@ from prob_reco_sbi.flows1d import Flow, RQSpline, Sigmoid, Uniform
 flow = Flow([RQSpline(bins=16), Sigmoid()], Uniform())
 ```
 
-**F5.1** Fit this flow to the same samples with the same budget as the Gaussian-base spline of F4: the histogram of
-$u = f(x)$, the learned map against the oracle $u = F(x)$, and the KL.
+**F5.1** Fit this model to the same samples with the same budget as the Gaussian-base spline of F4: the histogram of
+$u = f(x)$, the trained map against the oracle $u = F(x)$, and the KL.
 
-**F5.2** The boundaries: what happens near $u = 0$ and $u = 1$? Try the flow without the `Sigmoid` and explain what
-you see: why does the flow need a final squashing layer?
+**F5.2** The boundaries: what happens near $u = 0$ and $u = 1$? Try the model without the `Sigmoid` and explain what
+you see: why does the model need a final squashing layer?
 
 **F5.3** Gaussian against uniform base, with the same spline: the KL, the training curves, which one is easier to
 train, and why.
@@ -351,10 +354,10 @@ training curves of both bases in one figure, and their KL (F5.3).
 
 **Hints**
 - Look at the histogram of $u$ with fine bins near 0 and 1, and at the smallest and the largest samples drawn from the
-  flow. When sampling, $u$ is clipped to $[\epsilon, 1 - \epsilon]$, with $\epsilon$ the machine precision of the
-  flow's floating-point type (`torch.finfo(torch.float32).eps` by default).
+  model. When sampling, $u$ is clipped to $[\epsilon, 1 - \epsilon]$, with $\epsilon$ the machine precision of the
+  model's floating-point type (`torch.finfo(torch.float32).eps` by default).
 - Without the `Sigmoid`, `fit` stops with an error: read its message, and evaluate `flow.log_prob(x)` of the untrained
-  flow.
+  model.
 - Training curves: `history.loss` is the loss of every update; a reference line is the loss of the exact density on
   the same samples, `-target.log_pdf(x).mean()`. For the exact KL during training, take snapshots
   (`fit(..., every=50)`), load them one by one with `history.restore(flow, i)` and call `kl_to_truth`.
@@ -364,13 +367,13 @@ training curves of both bases in one figure, and their KL (F5.3).
 
 ## F6 Animations (about 1 hour)
 
-**Goal:** watch a flow learn, and watch it carry the samples to the base.
+**Goal:** watch the flows learn, and watch them carry the samples to the base.
 
 **From the package:** everything: `fit` records the frames of the training, `Flow.transform_points` the transport.
 
-**F6.1** The training animation of one flow of your choice: in every frame, $q$ against $p$, the learned map against
-the oracle, the histogram of $z = f(x)$ against $\mathcal{N}(0, 1)$, and the loss up to that step. Take a snapshot
-every 10 steps and draw all of them or a subset.
+**F6.1** The training animation of one model of your choice: in every frame, $\hat p$ against $p$, the trained map
+against the oracle, the histogram of $z = f(x)$ against $\mathcal{N}(0, 1)$, and the loss up to that step. Take a
+snapshot every 10 steps and draw all of them or a subset.
 
 **F6.2** The particle picture: samples of $p$ moving layer by layer to the base, for a planar stack and for a spline.
 
@@ -378,13 +381,13 @@ every 10 steps and draw all of them or a subset.
 
 **Hints**
 - `fit(flow, x, every=10, grid=grid)` keeps a snapshot every 10 steps: `history.step` holds the step of every
-  snapshot, `history.q_grid` ($q$ on the grid) and `history.z_grid` ($f$ on the grid) one row per snapshot, and
+  snapshot, `history.q_grid` ($\hat p$ on the grid) and `history.z_grid` ($f$ on the grid) one row per snapshot, and
   `history.loss` the loss of every step. For the histogram of $z$ in frame `i`, load the snapshot with
   `history.restore(flow, i)` and evaluate `flow(x)[0]`; load the last one again (`history.restore(flow)`) when you are
   done.
-- `flow.transform_points(x[:500])` returns the positions after every layer, of shape $[L + 1, 500]$: row 0 is $x$,
-  the last row $z$. A single spline is one layer and gives only two rows: interpolate between consecutive rows for a
-  smooth motion. Draw every sample as a dot at its position, with a random vertical offset so that the dots do not
+- `flow.transform_points(x[:500])` returns the positions after every layer, of shape $[N_\mathrm{flows} + 1, 500]$: row
+  0 is $x$, the last row $z$. A single spline is one layer and gives only two rows: interpolate between consecutive rows
+  for a smooth motion. Draw every sample as a dot at its position, with a random vertical offset so that the dots do not
   overlap, or as a line from layer to layer.
 - `matplotlib.animation.FuncAnimation` saved with `writer="pillow"` gives a GIF, with one palette per frame, so the
   file grows quickly with the number of frames and the dpi: keep both modest, or save an MP4 with `writer="ffmpeg"` if
@@ -394,7 +397,7 @@ every 10 steps and draw all of them or a subset.
 
 **From the package:** everything.
 
-**B1** Your own distribution: define a mixture of your choice and find out which flow needs how many parameters to
+**B1** Your own distribution: define a mixture of your choice and find out which model needs how many parameters to
 learn it.
 
 ```python
@@ -412,25 +415,25 @@ p(x \mid \theta) = \theta\,\mathcal{N}(x; -2.2, 0.25^2)
 ```
 
 (the camel is $\theta = 0.3$). Draw pairs: $\theta_i$ uniform in $[0.1, 0.5]$ and one $x_i \sim p(x \mid \theta_i)$
-for each. Train a conditional flow $q(x \mid \theta)$ on the pairs by maximum likelihood,
-$\mathcal{L} = -\frac{1}{N}\sum_i \log q(x_i \mid \theta_i)$, and compare $q(x \mid \theta)$ with $p(x \mid \theta)$
+for each. Train a conditional flow $\hat p(x \mid \theta)$ on the pairs by maximum likelihood,
+$L = -\frac{1}{N}\sum_i \log \hat p(x_i \mid \theta_i)$, and compare $\hat p(x \mid \theta)$ with $p(x \mid \theta)$
 for a few values of $\theta$, inside and outside the training range. NPE works the same way, with the roles
-swapped: its flow models the event parameters given the detector response, $q(\theta \mid x)$, and is trained on
-simulated pairs. And a conditional flow in the direction of this task, $q(x \mid \theta)$ with $x$ one-dimensional,
-is what a real analysis uses as a learned likelihood: see "Where this is used" in [docs/flows.md](../../docs/flows.md).
+swapped: its flows model the event parameters given the detector response, $\hat p(\theta \mid x)$, and are trained on
+simulated pairs. And a conditional flow in the direction of this task, $\hat p(x \mid \theta)$ with $x$ one-dimensional,
+is what a real analysis uses as a neural likelihood: see "Where this is used" in [docs/flows.md](../../docs/flows.md).
 
-**Deliverables:** for B1, the KL against the number of parameters for a few flows on your mixture; for B2,
-$q(x \mid \theta)$ against $p(x \mid \theta)$ for a few $\theta$, and the KL against $\theta$.
+**Deliverables:** for B1, the KL against the number of parameters for a few models on your mixture; for B2,
+$\hat p(x \mid \theta)$ against $p(x \mid \theta)$ for a few $\theta$, and the KL against $\theta$.
 
 **Hints**
 - B1: e.g. two narrow spikes far apart, a strongly skewed mixture, or a thin spike on top of a broad hump. Every method
   of the camel works for your mixture (`pdf`, `cdf`, `sample`, `entropy`), and so does `kl_to_truth(flow, mine)`.
 - B2: "conditional" means that the parameters of the layers are functions of $\theta$. A small network (e.g. a
-  `torch.nn.Sequential` with two hidden layers of 64 units) takes $\theta$ and returns the $3L$ parameters of $L$
-  planar layers, one set per sample: write your planar layer of F2.2 as a function of $x$, $u$, $w$ and $b$, with
-  tensors $u$, $w$, $b$ of the same shape as $x$. A new network returns values close to 0, and a $w$ close to 0 gives
-  a huge $\hat u$ (see the F2 hints): add a constant to the $w$ output, e.g. $w = 1 + \text{output}$, so that the
-  layers start as gentle bends.
+  `torch.nn.Sequential` with two hidden layers of 64 units) takes $\theta$ and returns the $3 N_\mathrm{flows}$
+  parameters of $N_\mathrm{flows}$ planar layers, one set per sample: write your planar layer of F2.2 as a function of
+  $x$, $u$, $w$ and $b$, with tensors $u$, $w$, $b$ of the same shape as $x$. A new network returns values close to 0,
+  and a $w$ close to 0 gives a huge $\hat u$ (see the F2 hints): add a constant to the $w$ output, e.g.
+  $w = 1 + \text{output}$, so that the layers start as gentle bends.
 - B2: draw the pairs without a loop: a component index for every sample from `torch.rand` compared with the weights,
   then $x = \mu_k + \sigma_k \varepsilon$ with $\varepsilon \sim \mathcal{N}(0, 1)$. With 50,000 pairs and 8 planar
   layers, 2000 full-batch steps take a minute or two on a CPU.

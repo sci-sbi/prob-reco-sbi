@@ -1,24 +1,24 @@
 # Reliability of the posteriors
 
-A posterior makes a claim: "with a probability of 68%, the true energy lies between 2.2 and 2.4 MeV". This page shows
-how to check such claims when there is no exact posterior to compare with. The tasks are in
+A posterior makes a statement: "with a probability of 68%, the true energy lies between 2.2 and 2.4 MeV". This page
+shows how to check such statements when there is no exact posterior to compare with. The tasks are in
 [tasks/stage3_reliability/](../tasks/stage3_reliability/README.md), and the code is part of the package
 `prob_reco_sbi.npe`. The notation is that of [npe.md](npe.md); only $u$ and $\alpha$ get a new meaning here.
 
 ## The idea
 
-Repeat a measurement many times, and the results scatter. An error bar is reliable if it is as large as this scatter.
-The same holds for the answer of a network.
+Repeat a measurement many times, and the results vary. An error bar is reliable if it is as large as this variability.
+The same holds for the posterior of a network.
 
-<p align="center"><img src="img/reliability/same_flash_again.gif" width="760" alt="Animation: the same flash of light is simulated forty times; two networks answer with a region every time; on the left the regions are as large as the scatter of the answers and mostly hold the true vertex, on the right they are tiny and miss it"></p>
+<p align="center"><img src="img/reliability/same_flash_again.gif" width="760" alt="Animation: the same flash of light is simulated forty times; two networks return a region every time; on the left the regions are as large as the variability of the estimates and mostly hold the true vertex, on the right they are tiny and miss it"></p>
 
 **The same flash, again and again.** The flash is always at the same place, but the photons are random, so the sensors
-count a little differently every time. Two networks answer with a region that should hold the flash with a probability
-of 68%. On the left the regions are as large as the scatter of the answers, and 27 of 40 hold the true vertex (blue).
-On the right they are far too small, and none of them holds it (red). At the end the two errors are compared. The
-claimed one is the distance within which 68% of the posterior samples lie. The real one is the distance from the true
-vertex within which 68% of the answers lie. The left network claims ± 4.5 cm, and its real error is ± 4.6 cm: it is
-reliable. The right one claims ± 0.7 cm, and its real error is ± 7.2 cm.
+count a little differently every time. Two networks return a region that should hold the flash with a probability of
+68%. On the left the regions are as large as the variability of the estimates, and 27 of 40 hold the true vertex (blue).
+On the right they are far too small, and none of them holds it (red). At the end the two uncertainties are compared. The
+estimated one is the distance within which 68% of the posterior samples lie. The real one is the distance from the true
+vertex within which 68% of the estimates lie. The left network estimates ± 4.5 cm, and the real uncertainty is ± 4.6 cm:
+it is reliable. The right one estimates ± 0.7 cm, and the real uncertainty is ± 7.2 cm.
 
 ## Two checks
 
@@ -42,9 +42,9 @@ the training, and count.
 known (N1 of stage 2b). The events 1 and 9 show how a posterior becomes a bar. A blue interval holds the true energy, a
 red one misses it. Of the first 100 intervals, 69 hold the truth; of 5000 intervals, 68%.
 
-The probability that an interval claims, here 68%, is its **credible level** $\alpha$. The fraction of the events whose
-interval holds the truth is the **coverage**. A posterior is **calibrated** if the coverage equals the credible level at
-every level. One can also call it honest: it claims exactly as much as it knows.
+The probability of an interval, here 68%, is its **credibility level** $\alpha$. The fraction of the events whose
+interval holds the truth is the **coverage**. A posterior is **calibrated** if the coverage equals the credibility level
+at every level.
 
 The count fluctuates. If the true fraction is $p$, the fraction measured on $N$ events scatters around it with the
 standard deviation
@@ -58,13 +58,13 @@ $p \pm 1.96 \sigma_p$, which holds 95% of such measurements. A point far outside
 
 ## The rank of the truth
 
-An interval needs a new count for every credible level. One number per event is enough for all levels at once. Draw
+An interval needs a new count for every credibility level. One number per event is enough for all levels at once. Draw
 $M$ samples from the posterior of the event. The **rank** of the truth $u$ is the fraction of the samples that lie
 below the true value. For $u = 0.5$ the truth is in the middle of the posterior, and for $u = 0.99$ it is at the upper
 edge. Every parameter has its own rank.
 
 **Why the ranks are flat.** Collect all simulated events that gave the same observation $x$. Their true parameters are
-distributed as the exact posterior $q(\theta \mid x)$: this is what the word posterior means
+distributed as the exact posterior $p(\theta \mid x)$: this is what the word posterior means
 ([`pairs_to_posterior.gif`](npe.md#from-the-density-of-the-observations-to-the-posterior) of 2b shows it). So the truth
 of an event is simply one more draw from the exact posterior. If the $M$ samples come from the same distribution,
 nothing distinguishes the truth from them. It is as likely to be the smallest of all as the largest, or to have any
@@ -94,12 +94,12 @@ posterior it is the diagonal.
 <p align="center"><img src="img/reliability/calibration_shapes.gif" width="760" alt="Animation: a posterior becomes too narrow, too wide and shifted, and the rank histogram and the coverage curve change with it"></p>
 
 **Three ways to be wrong.** The exact posterior of the energy (light blue) tells where the true energies lie. The
-claimed one (purple) is made too narrow, too wide and shifted on purpose. Red marks the true energies that get a rank
+modeled one (purple) is made too narrow, too wide and shifted on purpose. Red marks the true energies that get a rank
 below 0.05 or above 0.95: they fill the first and the last bin.
 
 | the posterior is | the ranks are | the coverage curve is | the posterior is called |
 |---|---|---|---|
-| right | flat | on the diagonal | calibrated, honest |
+| right | flat | on the diagonal | calibrated |
 | too narrow | ∪: too many near 0 and 1 | below the diagonal | overconfident |
 | too wide | ∩: too many near 0.5 | above the diagonal | underconfident |
 | shifted | tilted: too many on one side | below the diagonal | biased |
@@ -111,7 +111,7 @@ posterior is safe, but it wastes information.
 
 ## Calibrated does not mean useful
 
-Coverage checks whether the claims are true, not how much they say. If it rains on 30% of the days, the forecast
+Coverage checks whether the intervals are right, not how narrow they are. If it rains on 30% of the days, the forecast
 "rain with a probability of 30%" on every single day is calibrated, and useless.
 
 <p align="center"><img src="img/reliability/calibrated_not_sharp.gif" width="760" alt="Animation: the sensors are read out as 1, 2, 4, 8 and 32 channels; the posterior of the vertex shrinks while the coverage curve stays on the diagonal"></p>
@@ -179,8 +179,8 @@ Deistler et al. (2025) calls this **model misspecification**. A dead sensor is a
 
 **Why the network is fooled.** Left: the photons of one event fly to the wall. Six sensors in front of the vertex are
 dead, and their photons are lost. Right: what the network gets, the charges of the sensors. It never saw a dead sensor:
-for it, six dark sensors mean that the light is far away. Its posterior is 44 cm from the truth, and it claims ± 4 cm
-(68% of the samples lie within 4 cm of their median).
+for it, six dark sensors mean that the light is far away. Its posterior is 44 cm from the truth, and its estimated
+uncertainty is ± 4 cm (68% of the samples lie within 4 cm of their median).
 
 <p align="center"><img src="img/reliability/dead_sensors.gif" width="760" alt="Animation: the sensors in front of the vertex die one by one; the posterior stays narrow and moves away from the true vertex, and the observed charges leave the band of the predictive check"></p>
 
@@ -188,11 +188,11 @@ for it, six dark sensors mean that the light is far away. Its posterior is 44 cm
 from the truth. The predictive check needs no truth to see that something is wrong: more and more charges leave the
 band.
 
-<p align="center"><img src="img/reliability/walk_past_dead_sensors.gif" width="760" alt="Animation: an event walks on a circle around the detector; the center of its posterior follows it, but in front of three dead sensors it is pushed 21 cm away, while the claimed distance stays at 3 cm"></p>
+<p align="center"><img src="img/reliability/walk_past_dead_sensors.gif" width="760" alt="Animation: an event walks on a circle around the detector; the center of its posterior follows it, but in front of three dead sensors it is pushed 21 cm away, while the estimated uncertainty stays at 3 cm"></p>
 
 **A walk past dead sensors.** A typical event (the mean of 200 simulated ones) walks around the detector, and three
 sensors at the top are dead. On the other side of the detector the posterior stays within 4 cm of it. In front of the
-dead sensors it is pushed 21 cm away, and the network still claims ± 3 cm.
+dead sensors it is pushed 21 cm away, and the estimated uncertainty is still ± 3 cm.
 
 <p align="center"><img src="img/reliability/predictive_ring.gif" width="760" alt="Animation: the charges of simulated events, drawn outward from the wall, form a ring around the detector; with all sensors working the observed charges lie in the ring, with two dead sensors many lie outside"></p>
 
@@ -219,7 +219,7 @@ simulator together on the data.
 | function | returns |
 |---|---|
 | `posterior_ranks(samples, theta)` | the rank of the truth for every event and parameter |
-| `expected_coverage(ranks, levels)` | the coverage of the central intervals at the given credible levels |
+| `expected_coverage(ranks, levels)` | the coverage of the central intervals at the given credibility levels |
 | `density_ranks(model, theta, x, samples)` | the fraction of the samples with a higher density than the truth, for the highest-density regions |
 
 ```python

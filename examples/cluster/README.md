@@ -1,6 +1,6 @@
 # Generating data on a cluster
 
-Large data sets are generated as **shards**: one job per shard, each with its own seed and its own range of event ids,
+Large datasets are generated as **shards**: one job per shard, each with its own seed and its own range of event ids,
 combined at the end with `flashsim merge`. The shards run in parallel, each is reproducible from its seed, and a failed
 job is simply run again.
 
@@ -81,6 +81,6 @@ Measured for the default model (`full`) on a shared server CPU in October 2026; 
 - Do not run simulations on the login node; use jobs or an interactive session.
 - Limit the number of jobs that run at the same time if your cluster asks for it (`--array=0-99%10` for SLURM,
   `materialize_max_idle` for HTCondor).
-- Use separate seed ranges for data sets that must be independent, e.g. `BASE_SEED=1000` for a training set and
+- Use separate seed ranges for datasets that must be independent, e.g. `BASE_SEED=1000` for a training set and
   `BASE_SEED=2000` for a test set (with fewer than 1000 shards each). The same seed gives the same events.
-- Keep the logs (`logs/` is ignored by git) until the data set is checked.
+- Keep the logs (`logs/` is ignored by git) until the dataset is checked.

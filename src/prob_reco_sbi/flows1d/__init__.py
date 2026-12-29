@@ -1,7 +1,7 @@
 """Normalizing flows in one dimension, from scratch in PyTorch: transforms, flows, training and the exact truth.
 
-A flow is a strictly increasing map ``z = f(x)`` of the real line, composed of simple layers, plus a base
-distribution; the change of variables gives its density, ``log q(x) = log p_base(f(x)) + log f'(x)``. In one
+Normalizing flows are a strictly increasing map ``z = f(x)`` of the real line, composed of simple layers, plus a base
+distribution; the change of variables gives their density, ``log p_hat(x) = log p_base(f(x)) + log f'(x)``. In one
 dimension everything can be drawn and compared with the exact answer: the oracle map ``z = Phi^-1(F(x))`` of the
 target and the KL divergence to the target by quadrature. The maths is in ``docs/flows.md``.
 
@@ -13,7 +13,7 @@ Quick start::
     x = target.sample(20_000, seed=1)
     flow = Flow([RQSpline(bins=16)])              # Gaussian base
     history = fit(flow, x, steps=2000, lr=1e-2)   # maximum likelihood (forward KL), Adam
-    print(kl_to_truth(flow, target))              # exact KL(p || q) in nats
+    print(kl_to_truth(flow, target))              # exact D_KL(p || p_hat) in nats
     samples = flow.sample(10_000, seed=2)
 """
 

@@ -2,7 +2,7 @@
 
 The loss is the negative log-density of the training parameters given their observations, averaged over a minibatch::
 
-    L(phi) = -(1/n) sum_i log q^(theta_i | x_i)  ->  E_x[ KL(q(. | x) || q^(. | x)) ] + const   (many pairs),
+    L(phi) = -(1/n) sum_i log p_hat(theta_i | x_i)  ->  E_x[ D_KL(p(. | x) || p_hat(. | x)) ] + const   (many pairs),
 
 the forward KL divergence of 2a averaged over the observations: it needs pairs drawn from the prior and the simulator,
 never the posterior. :func:`fit` runs Adam with a cosine decay of the learning rate, records the losses per update and
@@ -108,7 +108,7 @@ def _log_prob(model: nn.Module, theta: Tensor, x: Tensor) -> Tensor:
 
 
 def mean_loss(model: nn.Module, theta: ArrayLike, x: ArrayLike, chunk: int = EVAL_CHUNK) -> float:
-    """Mean negative log-density ``-(1/N) sum_i log q^(theta_i | x_i)`` of pairs, without gradient [nats]."""
+    """Mean negative log-density ``-(1/N) sum_i log p_hat(theta_i | x_i)`` of pairs, without gradient [nats]."""
     dtype = getattr(model, "dtype", torch.float32)
     theta_t, x_t = _as_tensor(theta, dtype), _as_tensor(x, dtype)
     total = 0.0
@@ -240,8 +240,8 @@ def fit(
             loss = -_log_prob(model, theta_t[index], x_t[index]).mean()
             if not torch.isfinite(loss):
                 raise FloatingPointError(
-                    f"the loss is {loss.item()} at update {step} (epoch {epoch}): some pairs have log q^ = -inf or nan "
-                    "(parameters outside the prior range of the model, or a learning rate that is too large)"
+                    f"the loss is {loss.item()} at update {step} (epoch {epoch}): some pairs have log p_hat = -inf "
+                    "or nan (parameters outside the prior range of the model, or a learning rate that is too large)"
                 )
             optimizer.zero_grad()
             loss.backward()

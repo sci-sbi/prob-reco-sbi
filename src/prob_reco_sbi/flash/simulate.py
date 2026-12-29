@@ -214,7 +214,7 @@ def simulate(
     save_tracks
         Record the photon paths of the first ``save_tracks`` events in ``result.tracks``.
     track_photons
-        Record at most this many photons per recorded event (``None``: all of them).
+        Record at most this many photons per stored event (``None``: all of them).
     photons_per_chunk
         Approximate number of photons transported at once (memory control); default from
         :data:`DEFAULT_PHOTONS_PER_CHUNK`. The output depends on it through the order of the random numbers.

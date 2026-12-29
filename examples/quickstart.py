@@ -21,7 +21,7 @@ from prob_reco_sbi.flash import PRESETS, SimResult, generate, load, network_inpu
 
 def parse_args() -> argparse.Namespace:
     """Read the command-line options."""
-    parser = argparse.ArgumentParser(description="Simulate, save and read back a small data set of the toy detector.")
+    parser = argparse.ArgumentParser(description="Simulate, save and read back a small dataset of the toy detector.")
     parser.add_argument("--events", type=int, default=2000, help="number of events (default: 2000)")
     parser.add_argument("--preset", choices=list(PRESETS), default="full", help="physics preset (default: full)")
     parser.add_argument("--seed", type=int, default=1, help="random seed (default: 1)")
@@ -78,7 +78,7 @@ def plot_first_event(data: SimResult, x: np.ndarray, path: Path, label: str) -> 
 
 
 def main() -> None:
-    """Simulate a small data set, save it, read it back, print a summary and plot the first event."""
+    """Simulate a small dataset, save it, read it back, print a summary and plot the first event."""
     args = parse_args()
     config = preset(args.preset)
     print(f"preset {args.preset}:\n{config.summary()}\n")

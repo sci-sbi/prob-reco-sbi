@@ -1,4 +1,4 @@
-"""Invertible transforms of the real line: the layers of a one-dimensional normalizing flow.
+"""Invertible transforms of the real line: the layers of one-dimensional normalizing flows.
 
 Every transform maps a data value ``x`` to ``z = f(x)`` and returns the log-derivative that the change of variables
 needs::
@@ -6,9 +6,10 @@ needs::
     z, logdet = transform(x)          # logdet = log |dz/dx|, same shape as x
     x = transform.inverse(z)
 
-A flow stacks transforms, ``z = f_L(... f_2(f_1(x)))``, and its density is (see :class:`~prob_reco_sbi.flows1d.Flow`)::
+Normalizing flows stack transforms, ``z = f_N(... f_2(f_1(x)))``, and their density is (see
+:class:`~prob_reco_sbi.flows1d.Flow`)::
 
-    log q(x) = log p_base(z) + sum over the layers of log |dz/dx|.
+    log p_hat(x) = log p_base(z) + sum over the layers of log |dz/dx|.
 
 ==========  ==============================================  ==========  ====================================  =========
 transform   z = f(x)                                        parameters  strictly increasing if                inverse

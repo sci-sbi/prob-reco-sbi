@@ -24,16 +24,16 @@ documentation and the tasks for the students.
 <p align="center">
   <img src="docs/img/flash_photons.gif" width="270" alt="Animation of the photons of one event spreading through the toy detector">
   <img src="docs/img/npe/posterior_training.gif" width="520" alt="Animation: the posterior samples of one event on the event display while a network learns them">
-  <img src="docs/img/reliability/same_flash_again.gif" width="794" alt="Animation: the same flash of light is simulated forty times; two networks answer with a region every time; on the left the regions are as large as the scatter of the answers and mostly hold the true vertex, on the right they are tiny and miss it">
+  <img src="docs/img/reliability/same_flash_again.gif" width="794" alt="Animation: the same flash of light is simulated forty times; two networks return a region every time; on the left the regions are as large as the variability of the estimates and mostly hold the true vertex, on the right they are tiny and miss it">
   <br>
   <em>Top left: the photons of one event fly out from the vertex at the speed of light in the medium. Scatterings and
   wall reflections appear as markers, absorbed photons turn gray, and detected photons light up their sensor (black: no
   light, green: most light). The event has 0.3 MeV, below the energy range of the default prior, so that its few hundred
   photons can be followed one by one. Top right: the posterior of one event while a network learns it, from the spread
   of the prior to the vertex, with the energy and the loss (stage 2b). Bottom: can the network be trusted? The same
-  flash is simulated again and again, and two networks say where it was. The regions that the left one claims are as
-  large as the real scatter of its answers: it is reliable. The right one, trained on too few events, claims an error
-  ten times too small (stage 3).</em>
+  flash is simulated again and again, and two networks say where it was. The regions of the left one are as
+  large as the real variability of its estimates: it is reliable. The right one, trained on too few events, is
+  overconfident: its estimated uncertainty is ten times too small (stage 3).</em>
 </p>
 
 ## Course roadmap
@@ -43,7 +43,7 @@ documentation and the tasks for the students.
 | 1     | **A Flash in the Dark**: the toy detector, its data and the tasks about the data ([tasks](tasks/stage1_flash/README.md)) | released (0.1.0) |
 | 2a    | **Normalizing flows in one dimension**: the density model of NPE ([tasks](tasks/stage2a_flows/README.md))                | released (0.2.0) |
 | 2b    | **Neural posterior estimation** (NPE) of the vertex and the energy from the detector response ([tasks](tasks/stage2b_npe/README.md)) | released (0.3.0) |
-| 3     | **Reliability of the posteriors**: do they hold the truth as often as they claim, and do events simulated from them look like the data? ([tasks](tasks/stage3_reliability/README.md)) | released (0.4.0) |
+| 3     | **Reliability of the posteriors**: do they hold the truth as often as they should, and do events simulated from them look like the data? ([tasks](tasks/stage3_reliability/README.md)) | released (0.4.0) |
 
 The index of the tasks, with the documentation and the guided notebook of every stage, is
 [tasks/README.md](tasks/README.md).
@@ -68,14 +68,14 @@ On the way it can undergo four processes:
 4. **detection** by a sensor, with a Gaussian time jitter of 1 ns.
 
 The first three can be switched off, one by one. For every sensor the detector records the number of hits (the charge),
-their mean time and the first time. Reconstructing $(x_0, y_0, E)$ from this response is the inverse problem of the
+their mean time and the first hit time. Reconstructing $(x_0, y_0, E)$ from this response is the inverse problem of the
 course. The model, with all equations, is in [docs/physics.md](docs/physics.md).
 
 | parameter                         | default                                              |
 |-----------------------------------|------------------------------------------------------|
 | detector radius $R$               | 1.0 m                                                |
 | sensors                           | 32 arcs of 0.10 m (photocoverage 0.509)              |
-| light yield $Y$                   | 1000 photons/MeV, Poisson-distributed photon number  |
+| light yield $Y$                   | 1000 $\text{MeV}^{-1}$, Poisson-distributed photon number |
 | speed of light $c_n$              | 0.2 m/ns                                             |
 | absorption length $\lambda_a$     | 1.5 m                                                |
 | scattering length $\lambda_s$     | 2.0 m                                                |
@@ -192,20 +192,20 @@ One directory per stage, indexed in [tasks/README.md](tasks/README.md):
   B1 and B2.
 - Stage 2b, [tasks/stage2b_npe/](tasks/stage2b_npe/README.md): one parameter with an exact posterior (N1), the chain
   of conditional flows and the exact posterior of three parameters (N2), the full detector (N3), two modes (N4) and a
-  flow from a library (N5), plus the bonus tasks NB1 and NB2. The data can be made on any operating system with
+  model from a library (N5), plus the bonus tasks NB1 and NB2. The data can be made on any operating system with
   `python examples/make_npe_data.py`.
 - Stage 3, [tasks/stage3_reliability/](tasks/stage3_reliability/README.md): does 68% mean 68% (R1), networks that are
-  too sure of themselves (R2) and a detector that differs from the simulator (R3), plus the bonus tasks RB1 to RB4.
+  overconfident (R2) and a detector that differs from the simulator (R3), plus the bonus tasks RB1 to RB4.
 
 ## Stage 2a: normalizing flows in one dimension
 
-Neural posterior estimation describes the posterior with a normalizing flow. Stage 2a introduces flows where everything
-can be drawn and compared with the exact answer: one dimension. The subpackage `prob_reco_sbi.flows1d` (PyTorch,
-written from scratch, no new dependencies) has affine, planar, radial and rational-quadratic spline transforms, a
-Gaussian and a uniform base, maximum-likelihood training and the exact KL divergence to the target.
+Neural posterior estimation describes the posterior with normalizing flows. Stage 2a introduces the flows where
+everything can be drawn and compared with the exact answer: one dimension. The subpackage `prob_reco_sbi.flows1d`
+(PyTorch, written from scratch, no new dependencies) has affine, planar, radial and rational-quadratic spline
+transforms, a Gaussian and a uniform base, maximum likelihood training and the exact KL divergence to the target.
 
 - [docs/flows.md](docs/flows.md): the maths, from the change of variables to the transforms and the oracle map, with
-  reference figures and animations, and where a one-dimensional flow is used in a real experiment (the NFDE
+  reference figures and animations, and where one-dimensional flows are used in a real experiment (the NFDE
   likelihood model of [NeuroMCT](https://doi.org/10.1038/s42005-026-02499-6), Commun. Phys. 2026)
 - [notebooks/01_flows_1d.ipynb](notebooks/01_flows_1d.ipynb): a guided first look at the package
 - [examples/flows_quickstart.py](examples/flows_quickstart.py): one spline fit from the command line, checked against
@@ -225,10 +225,10 @@ print(kl_to_truth(flow, target))  # exact KL divergence to the target, in nats
 ## Stage 2b: neural posterior estimation
 
 A network learns the posterior of the vertex and the energy given the detector response $x$,
-$\hat q(x_0, y_0, E \mid x)$, from simulated events. The subpackage `prob_reco_sbi.npe` (PyTorch, written from scratch)
+$\hat p(x_0, y_0, E \mid x)$, from simulated events. The subpackage `prob_reco_sbi.npe` (PyTorch, written from scratch)
 makes the spline flow of 2a conditional on the observations and chains three of them by the product rule. It maps the
 parameters to coordinates without the edges of the prior, trains by maximum likelihood on simulated pairs, and gives
-the exact posteriors of the toy where it has a likelihood formula. The library flow of the stage comes from
+the exact posteriors of the toy where it has a likelihood formula. The library model of the stage comes from
 [zuko](https://github.com/probabilists/zuko), a library of normalizing flows in PyTorch, in the `analysis` extra.
 
 - [docs/npe.md](docs/npe.md): the maths, from the loss to the chain, the coordinates, the exact references, two
@@ -252,8 +252,8 @@ samples = flow.sample(to_pairs(event)[1][0], 1000)  # its posterior: [1000, 3] s
 
 ## Stage 3: reliability of the posteriors
 
-A posterior claims how well the vertex and the energy are known. Simulated events, whose truth is known, show whether
-these claims are right: a 68% interval should hold the truth for 68% of the events. A real event has no known truth,
+A posterior states how well the vertex and the energy are known. Simulated events, whose truth is known, show whether
+this is right: a 68% interval should hold the truth for 68% of the events. A real event has no known truth,
 but events simulated from its posterior should look like it.
 
 - [docs/reliability.md](docs/reliability.md): the two checks, explained with animations: the coverage and the rank of

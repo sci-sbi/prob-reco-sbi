@@ -1,4 +1,4 @@
-"""Make the data sets of the stage-2b tasks (neural posterior estimation) on any system, also on Windows.
+"""Make the datasets of the stage-2b tasks (neural posterior estimation) on any system, also on Windows.
 
 The script runs ``flashsim generate`` commands through the entry point of the command line interface, with fixed
 seeds, so every student gets the same files. Run it from anywhere inside the repository::
@@ -54,7 +54,7 @@ def output_of(command: list[str]) -> Path:
 
 def parse_args() -> argparse.Namespace:
     """Read the command-line options."""
-    parser = argparse.ArgumentParser(description="Make the data sets of the stage-2b tasks (N1 to N5) on any system.")
+    parser = argparse.ArgumentParser(description="Make the datasets of the stage-2b tasks (N1 to N5) on any system.")
     parser.add_argument("--overwrite", action="store_true", help="make every file again, also those that exist")
     parser.add_argument("--dry-run", action="store_true", help="only print the commands")
     parser.add_argument("--threads", type=int, default=None, help="CPU threads of the simulation (default: torch's)")
@@ -66,7 +66,7 @@ def main() -> int:
     args = parse_args()
     os.chdir(ROOT)
     commands = npe_commands()
-    print(f"{len(commands)} data sets for the stage-2b tasks, written to {ROOT / 'data'}")
+    print(f"{len(commands)} datasets for the stage-2b tasks, written to {ROOT / 'data'}")
     start = time.perf_counter()
     for command in commands:
         line = "flashsim " + shlex.join(command)

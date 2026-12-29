@@ -228,7 +228,7 @@ def test_oracle_flow_has_the_target_density():
 
 
 def test_quadrature_kl_of_known_gaussians():
-    identity = Flow([Affine()])  # q = N(0, 1)
+    identity = Flow([Affine()])  # p_hat = N(0, 1)
     assert kl_to_truth(identity, Mixture1D([1.0], [0.0], [1.0])) == pytest.approx(0.0, abs=1e-10)
     assert kl_to_truth(identity, Mixture1D([1.0], [1.0], [1.0])) == pytest.approx(0.5, abs=1e-8)
     # KL(N(0, s^2) || N(0, 1)) = (s^2 - 1) / 2 - log s

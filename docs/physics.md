@@ -82,10 +82,10 @@ N_\gamma \sim \mathrm{Poisson}(Y E)
 by default, or exactly $N_\gamma = \mathrm{round}(Y E)$ photons with `photon_statistics="fixed"`. Every photon starts
 in a direction whose angle is uniform in $[0, 2\pi)$ (isotropic emission in the plane).
 
-| parameter          | symbol | option              | default   | unit        |
-|--------------------|--------|---------------------|-----------|-------------|
-| light yield        | $Y$    | `light_yield`       | 1000      | photons/MeV |
-| photon statistics  |        | `photon_statistics` | `poisson` |             |
+| parameter          | symbol | option              | default   | unit              |
+|--------------------|--------|---------------------|-----------|-------------------|
+| light yield        | $Y$    | `light_yield`       | 1000      | $\text{MeV}^{-1}$ |
+| photon statistics  |        | `photon_statistics` | `poisson` |                   |
 
 ## Photon propagation
 
@@ -185,7 +185,7 @@ For every event and sensor the detector records
 |---------------|--------------------|---------------------------------------------------------|
 | charge        | $n_j$              | number of hits (detected photons and noise hits)        |
 | mean time     | $\tau_j$           | mean time of the hits of sensor $j$ [ns]                |
-| first time    | $t_{\mathrm{first},j}$ | earliest hit time of sensor $j$ [ns]                |
+| first hit time | $t_{\mathrm{first},j}$ | earliest hit time of sensor $j$ [ns]                |
 
 Both times are NaN for sensors without hits ($n_j = 0$). The charge is an integer count of photo-electrons: the toy has
 no charge resolution, saturation or dead time.

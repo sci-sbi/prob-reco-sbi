@@ -7,7 +7,7 @@ abstract: >-
   "A Flash in the Dark", is a photon-transport simulation of a toy two-dimensional scintillation detector with
   switchable absorption, Rayleigh scattering and wall reflection, a documented HDF5 data format and student tasks
   about the simulated data. The second part introduces normalizing flows in one dimension: a PyTorch package written
-  from scratch (transforms, maximum-likelihood training, the exact KL divergence to the target) and student tasks.
+  from scratch (transforms, maximum likelihood training, the exact KL divergence to the target) and student tasks.
   The third part is neural posterior estimation of the event parameters: conditional spline flows chained by the
   product rule, written from scratch, the exact posteriors of the toy where it has a likelihood formula, and student
   tasks. The fourth part checks the reliability of the posteriors: coverage, simulation-based calibration and

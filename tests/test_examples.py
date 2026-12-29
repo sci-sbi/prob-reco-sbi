@@ -1,4 +1,4 @@
-"""The example scripts: the task-data script stays in step with the stage-1 tasks and the CLI; the flow example runs."""
+"""The examples: the task-data script stays in step with the stage-1 tasks and the CLI; the flows example runs."""
 
 from __future__ import annotations
 
@@ -59,10 +59,10 @@ def test_task_data_script_matches_the_tasks_sheet():
 
 @pytest.mark.slow
 def test_flows_quickstart(tmp_path):
-    """The flow example runs end to end with a small budget and writes its figure where it is told to."""
+    """The flows example runs end to end with a small budget and writes its figure where it is told to."""
     command = [sys.executable, str(ROOT / "examples" / "flows_quickstart.py"), "--steps", "50", "--samples", "2000"]
     run = subprocess.run([*command, "--out", str(tmp_path)], capture_output=True, text=True, timeout=300, check=False)
     assert run.returncode == 0, run.stderr
-    assert "KL(p || q) = " in run.stdout
+    assert "D_KL(p || p_hat) = " in run.stdout
     if importlib.util.find_spec("matplotlib") is not None:  # without matplotlib the script skips the figure
         assert (tmp_path / "flows_quickstart.png").stat().st_size > 0

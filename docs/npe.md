@@ -1,14 +1,15 @@
 # Neural posterior estimation
 
-Neural posterior estimation (NPE) trains a normalizing flow on simulated events and then returns the posterior of the
+Neural posterior estimation (NPE) trains normalizing flows on simulated events and then returns the posterior of the
 event parameters for any observed event. This page defines the maths that the tasks in
 [tasks/stage2b_npe/](../tasks/stage2b_npe/README.md) use, with the package `prob_reco_sbi.npe`; the code follows the
 same notation. It builds on the flows in one dimension of [flows.md](flows.md).
 
 <p align="center"><img src="img/npe/npe_scheme.png" width="760" alt="Scheme of NPE: prior, simulator, training pairs, conditional flow, posterior of an observed event"></p>
 
-**The idea.** Parameters drawn from the prior go through the simulator; the pairs $\lbrace \theta_i, x_i \rbrace$
-train a conditional flow; the trained flow gives the posterior of any observation $x_o$, without new simulations.
+**The idea.** Parameters drawn from the prior go through the simulator; the pairs $\lbrace \theta_i, x_i \rbrace$ train
+a conditional normalizing flows model; the trained model gives the posterior of any observation $x_o$, without new
+simulations.
 
 ## Notation
 
@@ -20,44 +21,42 @@ Gavrikov et al. (2026); see the [references](#references).
 | $\theta = (x_0, y_0, E)$ | the event parameters, to be inferred | stage 1; guide |
 | $x$ | the observations: what the network is given for one event | guide; paper |
 | $x_o$ | the observed event whose posterior is asked | guide |
-| $\pi(\theta)$ | the prior | paper; the guide writes $p(\theta)$ |
-| $p(x \mid \theta)$ | the likelihood, known in general only through the simulator | guide; paper |
+| $p(\theta)$ | the prior | guide; the paper writes $\pi$ |
+| $p(x \mid \theta)$ | the likelihood, known in general only through the simulator; a function of $\theta$ where it has a formula | guide; paper |
 | simulator | the toy of stage 1 (`flashsim`): it draws observations for given parameters, $x \sim p(x \mid \theta)$ | stage 1; guide |
-| $\mathcal{L}(x \mid \theta)$ | the likelihood as a function of $\theta$, where it has a formula | paper |
 | $\kappa_j(x_0, y_0)$, $\kappa = \sum_j \kappa_j$ | probability that a photon from the vertex is detected by sensor $j$; the light collection | new; stage 1 wrote $Q/(Y E)$ |
 | $\mu_j = Y E\ \kappa_j$ | the expected charge of sensor $j$ | paper (expected counts) |
-| $q(\theta \mid x)$ | the posterior, $q(\theta \mid x) \propto \mathcal{L}(x \mid \theta)\ \pi(\theta)$ | paper |
-| $\hat q(\theta \mid x)$ | the posterior estimated by the network; the hat marks a learned density | paper; the guide's $q_\phi(\theta \mid x)$ |
-| $\phi$ | the parameters of the network | guide |
-| $f_\phi$ | the transformation of the flow in the normalizing direction, $z = f_\phi(\theta \mid x)$ | 2a |
+| $p(\theta \mid x)$ | the exact posterior, $p(\theta \mid x) \propto p(x \mid \theta)\ p(\theta)$ | guide; the paper writes $q$ |
+| $\hat p(\theta \mid x)$ | the posterior of the network; the hat marks the density that a network returns | the hat as in the paper; the guide writes $q_\phi$ |
+| $\phi$ | the weights of the network | guide |
+| $f_\phi$ | the transformation of the flows in the normalizing direction, $z = f_\phi(\theta \mid x)$ | 2a |
 | $z$, $p_Z$ | the base variable and the base density, the standard normal | 2a; paper |
 | normalizing, generative direction | from $\theta$ to $z$ (the density), from $z$ to $\theta$ (samples) | paper |
-| $\psi$, $\psi_i$ | the conditioning variables of a flow; of factor $i$ of the chain | paper |
-| conditioning neural network | turns $\psi$ into the parameters of a flow: an input embedding block and a parameters head | paper; the guide's embedding network is the input embedding block |
+| $\psi$, $\psi_i$ | the conditioning variables of the flows; of factor $i$ of the chain | paper |
+| conditioning neural network | turns $\psi$ into the parameters of the flows: an input embedding block and a parameters head | paper; the guide's embedding network is the input embedding block |
 | $h(x)$ | the output of the input embedding block, a network that summarizes the observations | new |
 | $\tilde\theta$ | the parameters in unbounded, standardized coordinates (no edges; mean 0 and standard deviation 1 over the training pairs) | new |
-| $\mathcal{L}(\phi)$ | the loss | guide; paper |
-| $D_\mathrm{KL}(q \ \Vert\ \hat q)$ | the forward Kullback-Leibler divergence, in nats | paper; 2a wrote $\mathrm{KL}(p \ \Vert\ q)$ |
+| $L(\phi)$ | the loss | guide and paper; 2a |
+| $D_\mathrm{KL}(p \parallel \hat p)$ | the forward Kullback-Leibler divergence, in nats | paper; 2a |
 | nat | the unit of KL divergences, entropies and losses computed with the natural logarithm (1 nat ≈ 1.44 bits) | new |
 | $N_\mathrm{flows}$ | the number of flows in a sequence | paper |
 | $K$, $B$ | the number of bins and the bound of a spline | 2a |
 
-Two changes from 2a: the flow acts on $\theta$ and is conditioned on $x$ (in 2a it acted on $x$), and the target is
-$q$ and the model $\hat q$ (in 2a the target was $p$ and the model $q$). The base density is $p_Z$, because $\phi$ are
-the weights of the network.
+One change from 2a: the flows act on $\theta$ and are conditioned on $x$ (in 2a they acted on $x$). The target is $p$
+and the model $\hat p$, as in 2a. The base density is $p_Z$, because $\phi$ are the weights of the network.
 
 ## From the density of the observations to the posterior
 
 Stage 2a learned the density of $x$ from its samples, and its bonus task B2 a density $p(x \mid \theta)$ conditioned
-on a parameter. NPE turns the roles around: the flow models $\theta$ and is conditioned on $x$. It is trained on
-pairs drawn from the prior and the simulator, $\theta_i \sim \pi(\theta)$ and $x_i \sim p(x \mid \theta_i)$, and it
-estimates the posterior
+on a parameter. NPE turns the roles around: the flows model $\theta$ and are conditioned on $x$. They are trained on
+pairs drawn from the prior and the simulator, $\theta_i \sim p(\theta)$ and $x_i \sim p(x \mid \theta_i)$, and they
+estimate the posterior
 
 ```math
-q(\theta \mid x) = \frac{\mathcal{L}(x \mid \theta)\, \pi(\theta)}{\int \mathcal{L}(x \mid \theta')\, \pi(\theta')\, \mathrm{d}\theta'} .
+p(\theta \mid x) = \frac{p(x \mid \theta)\, p(\theta)}{\int p(x \mid \theta')\, p(\theta')\, \mathrm{d}\theta'} .
 ```
 
-Once trained, the flow gives the posterior of every observation without new simulations or training: amortized
+Once trained, the flows give the posterior of every observation without new simulations or training: amortized
 inference. Everything the simulator draws at random besides $\theta$, such as the event time $t_0$ and every photon
 path, is integrated over by the training itself: nobody writes that integral. NPE goes back to Papamakarios and
 Murray (2016) and Greenberg et al. (2019); the guide (Deistler et al. 2025) is a practical introduction, and Cranmer
@@ -66,27 +65,27 @@ et al. (2020) a review of simulation-based inference.
 <p align="center"><img src="img/npe/pairs_to_posterior.gif" width="760" alt="Animation: pairs (Q, E) appear one by one; a narrow window in Q slides and the histogram of E inside it is the posterior"></p>
 
 **A posterior from pairs.** Pairs $(Q, E)$ of events at the center appear one by one. The energies of the events in a
-narrow window of $Q$ form a histogram, which approaches the posterior $q(E \mid Q)$ for many events and a narrow
+narrow window of $Q$ form a histogram, which approaches the posterior $p(E \mid Q)$ for many events and a narrow
 window. The window then slides along $Q$.
 
 ## The loss in three lines
 
 ```math
 \begin{aligned}
-\mathcal{L}(\phi) &= -\sum_{i=1}^{N} \log \hat q(\theta_i \mid x_i), \qquad \theta_i \sim \pi(\theta),\;\; x_i \sim p(x \mid \theta_i), \\
-\frac{\mathcal{L}(\phi)}{N} &\to -\int \pi(\theta)\, p(x \mid \theta) \log \hat q(\theta \mid x)\, \mathrm{d}\theta\, \mathrm{d}x
-= -\int p(x) \int q(\theta \mid x) \log \hat q(\theta \mid x)\, \mathrm{d}\theta\, \mathrm{d}x, \\
-&= \mathbb{E}_{p(x)}\Big[ H\big(q(\cdot \mid x)\big) + D_\mathrm{KL}\big(q(\cdot \mid x) \,\Vert\, \hat q(\cdot \mid x)\big) \Big] .
+L(\phi) &= -\sum_{i=1}^{N} \log \hat p(\theta_i \mid x_i), \qquad \theta_i \sim p(\theta),\;\; x_i \sim p(x \mid \theta_i), \\
+\frac{L(\phi)}{N} &\to -\int p(\theta)\, p(x \mid \theta) \log \hat p(\theta \mid x)\, \mathrm{d}\theta\, \mathrm{d}x
+= -\int p(x) \int p(\theta \mid x) \log \hat p(\theta \mid x)\, \mathrm{d}\theta\, \mathrm{d}x, \\
+&= \mathbb{E}_{p(x)}\Big[ H\big(p(\cdot \mid x)\big) + D_\mathrm{KL}\big(p(\cdot \mid x) \parallel \hat p(\cdot \mid x)\big) \Big] .
 \end{aligned}
 ```
 
-The second line uses Bayes' theorem, $\pi(\theta)\ p(x \mid \theta) = p(x)\ q(\theta \mid x)$, with the evidence
-$p(x) = \int \pi(\theta)\ p(x \mid \theta)\ \mathrm{d}\theta$. The entropy $H$ of the posterior does not depend on
-$\phi$: the loss is the forward KL divergence of [2a](flows.md#training-maximum-likelihood-is-the-forward-kl-divergence),
-averaged over the observations that the simulator makes. It needs pairs, never the posterior or the likelihood. The
-code takes the mean over a minibatch, a random subset of the pairs for one Adam step; one pass through all training
-pairs is an epoch. In the package, $\theta$ is in m and MeV and $\hat q$ a density per $\mathrm{m}^2\ \mathrm{MeV}$,
-so the loss can be negative.
+The second line uses Bayes' theorem, $p(\theta)\ p(x \mid \theta) = p(x)\ p(\theta \mid x)$, with the evidence
+$p(x) = \int p(\theta)\ p(x \mid \theta)\ \mathrm{d}\theta$. The entropy $H$ of the posterior does not depend on $\phi$:
+the loss is the forward KL divergence of [2a](flows.md#training-maximum-likelihood-is-the-forward-kl-divergence),
+averaged over the observations that the simulator makes. It needs pairs, never the posterior or the likelihood. The code
+takes the mean over a minibatch, a random subset of the pairs for one Adam step; one pass through all training pairs is
+an epoch. In the package, $\theta$ is in m and MeV and $\hat p$ a density per $\mathrm{m}^2\ \mathrm{MeV}$, so the loss
+can be negative.
 
 ## The conditional flow
 
@@ -95,7 +94,7 @@ of $x$,
 
 ```math
 z = f_\phi(\theta \mid x), \qquad
-\hat q(\theta \mid x) = p_Z\big(f_\phi(\theta \mid x)\big) \left\lvert \frac{\partial f_\phi(\theta \mid x)}{\partial \theta} \right\rvert .
+\hat p(\theta \mid x) = p_Z\big(f_\phi(\theta \mid x)\big) \left\lvert \frac{\partial f_\phi(\theta \mid x)}{\partial \theta} \right\rvert .
 ```
 
 $f_\phi(\cdot \mid x)$ is a rational-quadratic spline with $K$ bins
@@ -108,19 +107,19 @@ from prob_reco_sbi.npe import ConditionalFlow1D, rq_spline, rq_spline_inverse
 
 z, log_det = rq_spline(theta, params, bound=5.0)  # theta [N], params [N, 3K - 1]: one spline per value
 theta = rq_spline_inverse(z, params, bound=5.0)
-flow = ConditionalFlow1D(obs_dim=1, bins=16)  # q^(E | ln Q), the reference model of N1
+flow = ConditionalFlow1D(obs_dim=1, bins=16)  # p_hat(E | ln Q), the reference model of N1
 ```
 
 <p align="center"><img src="img/npe/conditional_flow.gif" width="760" alt="Animation: as Q slides through its range, the output of the conditioning network, the spline and the density of E change with it"></p>
 
 **One network, every observation.** As $Q$ slides through its range, the output of the conditioning network, the
-transformation $f_\phi(\cdot \mid Q)$ and the density $\hat q(E \mid Q)$ change with it; the exact posterior is
+transformation $f_\phi(\cdot \mid Q)$ and the density $\hat p(E \mid Q)$ change with it; the exact posterior is
 drawn for comparison. This flow acts on the energy after the logit of [the coordinates](#the-coordinates), so the
 energy axis of the spline is not linear.
 
-<p align="center"><img src="img/npe/energy_training.gif" width="760" alt="Animation: the learned density of E for three values of Q during training, with the exact posteriors and the loss"></p>
+<p align="center"><img src="img/npe/energy_training.gif" width="760" alt="Animation: the modeled density of E for three values of Q during training, with the exact posteriors and the loss"></p>
 
-**Training.** $\hat q(E \mid Q)$ for three values of $Q$, epoch by epoch, with the exact posteriors and the loss.
+**Training.** $\hat p(E \mid Q)$ for three values of $Q$, epoch by epoch, with the exact posteriors and the loss.
 
 ## The chain
 
@@ -128,7 +127,7 @@ Three parameters by the product rule: every factor is a conditional spline as ab
 and on the parameters before it,
 
 ```math
-\hat q(\theta \mid x) = \left[\prod_{i=1}^{3} p_Z\big(f_\phi^{(i)}(\tilde\theta_i \mid \psi_i)\big)
+\hat p(\theta \mid x) = \left[\prod_{i=1}^{3} p_Z\big(f_\phi^{(i)}(\tilde\theta_i \mid \psi_i)\big)
 \left\lvert \frac{\partial f_\phi^{(i)}(\tilde\theta_i \mid \psi_i)}{\partial \tilde\theta_i} \right\rvert \right]
 \left\lvert \det \frac{\partial \tilde\theta}{\partial \theta} \right\rvert, \qquad
 \psi_i = \big(h(x), \tilde\theta_1, \dots, \tilde\theta_{i-1}\big).
@@ -151,7 +150,7 @@ autoregressive, hence `AutoregressiveFlow`.
 from prob_reco_sbi.npe import AutoregressiveFlow
 
 flow = AutoregressiveFlow(obs_dim=64)  # x0, then y0, then E; 8 bins per factor
-log_q = flow.log_prob(theta, x)  # theta [N, 3] in m and MeV, x [N, 64] -> [N]
+log_p_hat = flow.log_prob(theta, x)  # theta [N, 3] in m and MeV, x [N, 64] -> [N]
 samples = flow.sample(x_o, 500)  # [500, 3]
 ```
 
@@ -172,7 +171,7 @@ learns: from the spread of the prior to the vertex.
 
 ## The coordinates
 
-The prior has edges: the wall $r_0 = R$ and the energy limits $E_\mathrm{min}$, $E_\mathrm{max}$. Before the flow,
+The prior has edges: the wall $r_0 = R$ and the energy limits $E_\mathrm{min}$, $E_\mathrm{max}$. Before the flows,
 the package maps the parameters to coordinates $u$ without edges,
 
 ```math
@@ -191,7 +190,7 @@ $p = (E - E_\mathrm{min}) / (E_\mathrm{max} - E_\mathrm{min})$,
 ```
 
 and standardizes the result with the means and standard deviations of the training pairs: $\tilde\theta$. The
-Jacobian of this fixed map enters $\hat q$: it is the last factor in the formula of the chain. The inverse map sends
+Jacobian of this fixed map enters $\hat p$: it is the last factor in the formula of the chain. The inverse map sends
 every point of the plane back inside the disc and every real number back inside the energy range.
 
 ```python
@@ -200,7 +199,7 @@ from prob_reco_sbi.npe import AutoregressiveFlow, energy_to_unbounded, from_unbo
 u, log_det = to_unbounded(theta)  # theta [..., 3] -> u [..., 3] and log|det du/dtheta| [...]
 theta = from_unbounded(u)
 u, log_det = energy_to_unbounded(energy)  # the energy alone (N1)
-flow = AutoregressiveFlow(obs_dim=64, unbounded=False)  # without the map: the flow acts on standardized theta
+flow = AutoregressiveFlow(obs_dim=64, unbounded=False)  # without the map: the flows act on standardized theta
 ```
 
 <p align="center"><img src="img/npe/coordinates_map.png" width="760" alt="The disc and the energy range mapped to unbounded coordinates: a grid and the prior edge before and after the map"></p>
@@ -210,7 +209,7 @@ constant radius, values of the energy and samples of the prior: the wall and the
 
 ## The exact references
 
-Where the toy has a likelihood formula, the posterior is known exactly, and every learned posterior can be measured
+Where the toy has a likelihood formula, the posterior is known exactly, and every posterior of a network can be measured
 against it.
 
 ### One parameter: the energy at a known vertex
@@ -219,7 +218,7 @@ At a fixed vertex every photon is detected with the probability $\kappa$, so the
 $Q \sim \mathrm{Poisson}(Y \kappa E)$. Step by step:
 
 1. Bayes' theorem with the flat prior:
-   $q(E \mid Q) \propto \mathcal{L}(Q \mid E) \propto (Y \kappa E)^{Q}\ e^{-Y \kappa E}$ for
+   $p(E \mid Q) \propto p(Q \mid E) \propto (Y \kappa E)^{Q}\ e^{-Y \kappa E}$ for
    $E_\mathrm{min} \le E \le E_\mathrm{max}$, and 0 outside.
 2. As a function of $E$, $E^{Q} e^{-Y \kappa E}$ is the density of a Gamma distribution with the shape $Q + 1$ and
    the rate $Y \kappa$, up to a constant (the Gamma density of shape $a$ and rate $b$ is
@@ -227,24 +226,24 @@ $Q \sim \mathrm{Poisson}(Y \kappa E)$. Step by step:
 3. Normalized in the prior range:
 
 ```math
-q(E \mid Q) = \frac{(Y \kappa)^{Q + 1} E^{Q}\, e^{-Y \kappa E}}
+p(E \mid Q) = \frac{(Y \kappa)^{Q + 1} E^{Q}\, e^{-Y \kappa E}}
 {\Gamma(Q + 1)\, \big[P(Q + 1, Y \kappa E_\mathrm{max}) - P(Q + 1, Y \kappa E_\mathrm{min})\big]}, \qquad
 E_\mathrm{min} \le E \le E_\mathrm{max},
 ```
 
 with the regularized lower incomplete Gamma function $P(a, t) = \gamma(a, t) / \Gamma(a)$,
 $\gamma(a, t) = \int_0^t s^{a - 1} e^{-s}\ \mathrm{d}s$ (`torch.special.gammainc`, `scipy.special.gammainc`). The KL
-divergence of a learned posterior to it is an integral over $E$, by quadrature as in 2a:
+divergence of the posterior of a network to it is an integral over $E$, by quadrature as in 2a:
 
 ```math
-D_\mathrm{KL}\big(q(\cdot \mid Q) \,\Vert\, \hat q(\cdot \mid Q)\big)
-= \int_{E_\mathrm{min}}^{E_\mathrm{max}} q(E \mid Q) \left[\log q(E \mid Q) - \log \hat q(E \mid Q)\right] \mathrm{d}E .
+D_\mathrm{KL}\big(p(\cdot \mid Q) \parallel \hat p(\cdot \mid Q)\big)
+= \int_{E_\mathrm{min}}^{E_\mathrm{max}} p(E \mid Q) \left[\log p(E \mid Q) - \log \hat p(E \mid Q)\right] \mathrm{d}E .
 ```
 
 ```python
 from prob_reco_sbi.npe import energy_posterior
 
-post = energy_posterior(Q, kappa)  # flat prior in [0.5, 5] MeV, Y = 1000 photons/MeV
+post = energy_posterior(Q, kappa)  # flat prior in [0.5, 5] MeV, Y = 1000 MeV^-1
 post.pdf(energy), post.log_pdf(energy), post.cdf(energy), post.mean, post.std
 ```
 
@@ -272,7 +271,7 @@ total charge $Q = \sum_j n_j$:
 Only the second factor depends on $E$. With the flat priors, the integral over $E$ is closed:
 
 ```math
-q(x_0, y_0 \mid x) \propto \prod_j \left(\frac{\kappa_j}{\kappa}\right)^{n_j}
+p(x_0, y_0 \mid x) \propto \prod_j \left(\frac{\kappa_j}{\kappa}\right)^{n_j}
 \frac{P(Q + 1, Y \kappa E_\mathrm{max}) - P(Q + 1, Y \kappa E_\mathrm{min})}{Y \kappa\, (E_\mathrm{max} - E_\mathrm{min})}
 \qquad \text{inside the disc},
 ```
@@ -299,9 +298,9 @@ density lies above the level at which the region holds 68% of the probability; i
 **The likelihood, sensor by sensor.** Every charge adds one factor on the $(x_0, y_0)$ grid, until the posterior is
 left.
 
-<p align="center"><img src="img/npe/exact_vs_flow.png" width="760" alt="The exact grid posterior against the samples of the flow for one event, in the vertex plane and in the energy"></p>
+<p align="center"><img src="img/npe/exact_vs_flow.png" width="760" alt="The exact grid posterior against the samples of the network for one event, in the vertex plane and in the energy"></p>
 
-**Exact against learned.** The exact posterior of one event of the preset `absorb` against the samples of the chain,
+**Exact against network.** The exact posterior of one event of the preset `absorb` against the samples of the chain,
 in $(x_0, y_0)$ and in $E$.
 
 ## Reading a posterior without an exact reference
@@ -373,16 +372,16 @@ alternates from flow to flow. zuko calls the observations the context.
 import zuko
 
 flow = zuko.flows.NSF(features=3, context=64, transforms=3, hidden_features=[128, 128])  # N_flows = 3
-log_q = flow(x).log_prob(theta)  # x [N, 64], theta [N, 3] -> [N]
+log_p_hat = flow(x).log_prob(theta)  # x [N, 64], theta [N, 3] -> [N]
 samples = flow(x_o).sample((500,))  # [500, 3]
 ```
 
 zuko is installed with the `analysis` extra. The [sbi toolbox](https://github.com/sbi-dev/sbi) of the guide wraps
 NPE, the training loop included, in a few calls; the course writes the loop itself.
 
-<p align="center"><img src="img/npe/masked_flow_diagram.png" width="760" alt="Diagram of zuko's flow: one masked conditioning network per flow, three flows in alternating order, next to the chain"></p>
+<p align="center"><img src="img/npe/masked_flow_diagram.png" width="760" alt="Diagram of zuko's model: one masked conditioning network per flow, three flows in alternating order, next to the chain"></p>
 
-**A masked autoregressive flow.** zuko's flow, with one masked conditioning network per flow and three flows in
+**A masked autoregressive flow.** zuko's model, with one masked conditioning network per flow and three flows in
 alternating order, next to the chain.
 
 ## Package overview

@@ -1,4 +1,4 @@
-"""Is a posterior honest? Checks that need only simulated events, whose true parameters are known.
+"""Is a posterior calibrated? Checks that need only simulated events, whose true parameters are known.
 
 The true parameters of a simulated event are one more draw from the exact posterior of its observations: the simulator
 drew ``theta`` from the prior, then ``x`` for that ``theta``. If the samples of a model come from the same
@@ -53,7 +53,7 @@ def posterior_ranks(samples: ArrayLike, theta: ArrayLike) -> np.ndarray:
 
 
 def expected_coverage(ranks: ArrayLike, levels: ArrayLike) -> np.ndarray:
-    """Fraction of the events whose central interval holds the truth, at every credible level.
+    """Fraction of the events whose central interval holds the truth, at every credibility level.
 
     The central interval of level 0.68 leaves out 16% of the samples on each side. It holds the truth when the rank
     of the truth is between 0.16 and 0.84, that is when ``|2 rank - 1| <= 0.68``.
@@ -63,7 +63,7 @@ def expected_coverage(ranks: ArrayLike, levels: ArrayLike) -> np.ndarray:
     ranks
         Ranks of the truth, shape ``[events, ...]`` (see :func:`posterior_ranks`).
     levels
-        Credible levels between 0 and 1, shape ``[levels]`` or a single number.
+        Credibility levels between 0 and 1, shape ``[levels]`` or a single number.
 
     Returns
     -------

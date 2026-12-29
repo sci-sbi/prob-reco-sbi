@@ -18,7 +18,7 @@ of the course, in which a neural network learns the posterior distribution of th
 
 1. **Figures** (PDF or PNG) with the question ID in the file name, e.g. `T2.2_light_collection.pdf`.
 2. **Short answers**: a few sentences per question ID, with the numbers you measured, in one Markdown file or notebook.
-3. **Your code** (scripts or notebooks) and the seeds of your data sets, so that every figure can be made again.
+3. **Your code** (scripts or notebooks) and the seeds of your datasets, so that every figure can be made again.
 
 Make your own plots too: whatever you find telling, surprising or useful. T2.5 asks for at least three of your own
 proposals, but every task welcomes more.
@@ -40,7 +40,7 @@ folder outside it. Data files are not committed: `data/` and `*.h5` are ignored 
 | $t_0$ | event time (unknown to the reconstruction) |
 | $n_j$, $\tau_j$ | charge (number of hits) and mean hit time of sensor $j$ |
 | $Q = \sum_j n_j$ | total charge of an event |
-| $Y$ | light yield, 1000 photons/MeV (`data.config.optics.light_yield`) |
+| $Y$ | light yield, 1000 $\text{MeV}^{-1}$ (`data.config.optics.light_yield`) |
 | $Q/(Y E)$ | light collection: detected fraction of the mean number of emitted photons |
 | $(x_j, y_j)$ | center of sensor $j$ (`data.detector.sensor_x`, `data.detector.sensor_y`) |
 | $d_j$ | distance from the vertex to the center of sensor $j$ |
@@ -51,7 +51,7 @@ folder outside it. Data files are not committed: `data/` and `*.h5` are ignored 
 
 ## T0 Set-up (about 1 hour)
 
-**Goal:** a working installation, a first data set and a feeling for the cost of a simulation.
+**Goal:** a working installation, a first dataset and a feeling for the cost of a simulation.
 
 **T0.1** Clone the repository, create a virtual environment, install the package and run the tests.
 
@@ -186,14 +186,14 @@ and the fraction of empty sensors as a function of $E$ and of $r_0$.
 
 **T2.2** The total charge $Q$: its distribution, $Q$ against $E$, and the light collection $Q/(Y E)$ against $r_0$.
 
-**T2.3** Times: the mean and the first arrival times of the sensors, and the relative times. Why do we use relative
+**T2.3** Times: the mean and the first hit times of the sensors, and the relative times. Why do we use relative
 times ($t_0$ is unknown)?
 
 **T2.4** The network input (`network_input`): the distributions of both halves (log charges and relative times). What
 does an empty sensor look like?
 
 **T2.5** At least three proposals of your own. For example: the charge of a sensor against its distance $d_j$; the
-first-hit time against $d_j$ (time of flight, slope $1/c_n$); the charge-weighted barycenter against the true vertex
+first hit time against $d_j$ (time of flight, slope $1/c_n$); the charge-weighted barycenter against the true vertex
 (a naive vertex); a naive energy from $Q$ with one calibration constant (its bias against $r_0$); correlations
 between sensors; photon-fate fractions; the direct / scattered / reflected composition of the detected light.
 
@@ -235,8 +235,8 @@ flashsim generate --preset absorb --fixed-vertex 0.5 0.2 --fixed-energy 2 --phot
 collection grow toward the wall in the full model?
 
 **T3.4** How hard is the inverse problem? For every preset, estimate the energy from $Q$ with one calibration constant
-and the vertex from the charge barycenter, and show the bias and the resolution of both against $r_0$. What will a
-learned posterior need beyond $Q$ (the charge pattern, the timing)?
+and the vertex from the charge barycenter, and show the bias and the resolution of both against $r_0$. What will the
+posterior of a network need beyond $Q$ (the charge pattern, the timing)?
 
 **Deliverables:** for T3.1 the two quantities with all presets on shared axes; for T3.2 the expected and the
 simulated charges against the sensor index, with the residuals; for T3.4 the bias and the resolution against $r_0$.
@@ -252,7 +252,7 @@ Answer T3.3 in a few sentences and refer to your figures.
   [docs/physics.md](../../docs/physics.md); which path length do you use for a sensor arc?
 - T3.3: put the curves of all presets (and of the single processes) into one figure. Look at how the delay
   distributions change, and at the direct / scattered / reflected composition of the light against $r_0$.
-- T3.4: a single calibration constant $k$ for the whole data set, e.g. the median of $Q/E$, gives
+- T3.4: a single calibration constant $k$ for the whole dataset, e.g. the median of $Q/E$, gives
   $E_\mathrm{rec} = Q/k$. Use robust measures in every bin of $r_0$: the median of $(E_\mathrm{rec} - E)/E$ for the
   bias and half the width of its central 68% interval for the resolution. For the vertex, look at the distance between
   the barycenter and the true vertex, and at the component of their difference along the direction of the vertex.

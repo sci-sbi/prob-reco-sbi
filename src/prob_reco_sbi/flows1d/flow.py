@@ -1,9 +1,9 @@
-"""A normalizing flow in one dimension: a stack of invertible transforms on top of a base distribution.
+"""Normalizing flows in one dimension: a stack of invertible transforms on top of a base distribution.
 
-The flow maps a data value ``x`` to ``z = f(x) = f_L(... f_2(f_1(x)))`` and models the density of ``x`` through the
-change of variables::
+The flows map a data value ``x`` to ``z = f(x) = f_N(... f_2(f_1(x)))`` (``N`` layers) and model the density of ``x``
+through the change of variables::
 
-    log q(x) = log p_base(f(x)) + log |f'(x)|,    log |f'(x)| = sum over the layers of log |dz/dx|.
+    log p_hat(x) = log p_base(f(x)) + log |f'(x)|,    log |f'(x)| = sum over the layers of log |dz/dx|.
 
 Sampling runs the other way: draw ``z`` from the base and return ``x = f^-1(z)``. Two bases are provided:
 :class:`StandardNormal` (the default) and :class:`Uniform` on (0, 1); the latter needs a last layer that maps the
@@ -31,10 +31,10 @@ __all__ = ["Base", "Flow", "StandardNormal", "Uniform"]
 
 
 class Base(nn.Module):
-    """Base distribution of a flow: log-density, sampling, CDF and quantile function, elementwise.
+    """Base distribution of the flows: log-density, sampling, CDF and quantile function, elementwise.
 
     A base has no parameters. It carries an empty-shaped buffer that follows ``.double()``, ``.float()`` and ``.to()``,
-    so that :attr:`dtype` tells the floating-point type of the flow it belongs to.
+    so that :attr:`dtype` tells the floating-point type of the model it belongs to.
     """
 
     _reference: Tensor
@@ -45,7 +45,7 @@ class Base(nn.Module):
 
     @property
     def dtype(self) -> torch.dtype:
-        """Floating-point type of the base (and of the flow that owns it)."""
+        """Floating-point type of the base (and of the model that owns it)."""
         return self._reference.dtype
 
     def log_prob(self, z: Tensor) -> Tensor:
@@ -88,8 +88,8 @@ class StandardNormal(Base):
 class Uniform(Base):
     """Uniform base on (0, 1): ``log p(u) = 0`` for ``0 <= u <= 1`` and ``-inf`` outside.
 
-    A flow with this base must map the real line into (0, 1), e.g. with a final :class:`~prob_reco_sbi.flows1d.Sigmoid`
-    layer; values that land outside get ``log q = -inf``.
+    Flows with this base must map the real line into (0, 1), e.g. with a final :class:`~prob_reco_sbi.flows1d.Sigmoid`
+    layer; values that land outside get ``log p_hat = -inf``.
     """
 
     def log_prob(self, z: Tensor) -> Tensor:
@@ -111,7 +111,7 @@ class Uniform(Base):
 
 
 class Flow(nn.Module):
-    """A normalizing flow: the transforms ``f_1 ... f_L`` (applied in this order to data) and a base distribution.
+    """A normalizing flows model: the transforms ``f_1 ... f_N`` (in this order from the data) and a base distribution.
 
     Parameters
     ----------
@@ -122,7 +122,7 @@ class Flow(nn.Module):
 
     Notes
     -----
-    Inputs are converted to the flow's :attr:`dtype` (float32 unless the flow was converted with ``.double()``).
+    Inputs are converted to the model's :attr:`dtype` (float32 unless the model was converted with ``.double()``).
     Calling the flow, ``flow(x)``, returns ``(z, log|f'(x)|)``.
     """
 
@@ -133,7 +133,7 @@ class Flow(nn.Module):
 
     @property
     def dtype(self) -> torch.dtype:
-        """Floating-point type of the flow."""
+        """Floating-point type of the model."""
         return self.base.dtype
 
     @property
@@ -151,7 +151,7 @@ class Flow(nn.Module):
         return z, logdet
 
     def log_prob(self, x: ArrayLike) -> Tensor:
-        """Log-density of the model, ``log q(x) = log p_base(f(x)) + log|f'(x)|``."""
+        """Log-density of the model, ``log p_hat(x) = log p_base(f(x)) + log|f'(x)|``."""
         z, logdet = self(x)
         return self.base.log_prob(z) + logdet
 
@@ -176,8 +176,8 @@ class Flow(nn.Module):
         Returns
         -------
         Tensor
-            Shape ``[L + 1, n]``: row 0 is ``x`` itself, row ``l`` the positions after the first ``l`` layers, and the
-            last row ``z = f(x)`` (no gradient).
+            Shape ``[N + 1, n]`` for ``N`` layers: row 0 is ``x`` itself, row ``l`` the positions after the first ``l``
+            layers, and the last row ``z = f(x)`` (no gradient).
         """
         z = as_tensor(x, self.dtype).reshape(-1)
         rows = [z]

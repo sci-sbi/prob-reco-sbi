@@ -1,4 +1,4 @@
-"""Exact posteriors of the toy where it has a likelihood formula: the references that a learned posterior is checked on.
+"""Exact posteriors of the toy where it has a likelihood formula: the references for the posterior of a network.
 
 Without scattering and reflection (presets ``straight`` and ``absorb``) every photon flies straight, and it is
 detected by sensor ``j`` with a probability ``kappa_j(x0, y0)`` that depends on the vertex only: the angle under which
@@ -10,14 +10,14 @@ With ``N ~ Poisson(Y E)`` photons, the charges are independent, ``n_j ~ Poisson(
 and the likelihood of an event is the product of the Poisson probabilities. Its total charge
 ``Q = sum_j n_j ~ Poisson(Y E kappa)``, ``kappa = sum_j kappa_j``, which holds at a fixed vertex in every preset.
 
-* :func:`energy_posterior`: one parameter (N1). With a flat prior in ``[E_min, E_max]``, ``q(E | Q)`` is a Gamma
+* :func:`energy_posterior`: one parameter (N1). With a flat prior in ``[E_min, E_max]``, ``p(E | Q)`` is a Gamma
   distribution of shape ``Q + 1`` and rate ``Y kappa``, cut to the prior range.
 * :func:`energy_evidence`: the likelihood of ``Q`` integrated over the energy prior,
-  ``int Poisson(Q; Y kappa E) pi(E) dE``, the step that removes the energy from the posterior of the vertex (N2.4).
+  ``int Poisson(Q; Y kappa E) p(E) dE``, the step that removes the energy from the posterior of the vertex (N2.4).
 * :func:`grid_posterior`: the exact posterior of one event of ``straight`` or ``absorb`` on a grid of vertices; the
   product of the Poisson factors splits into a multinomial of the pattern and a Poisson of ``Q``::
 
-      q(x0, y0 | n) ~ prod_j (kappa_j / kappa)^{n_j} * int Poisson(Q; Y kappa E) pi(E) dE      (flat prior in the disc)
+      p(x0, y0 | n) ~ prod_j (kappa_j / kappa)^{n_j} * int Poisson(Q; Y kappa E) p(E) dE      (flat prior in the disc)
 
 * :func:`credible_levels`: the density levels of the highest-density regions, e.g. for 68% and 95% contours.
 """
@@ -158,20 +158,20 @@ def _energy_setup(prior: Prior | SimConfig | str | tuple[float, float] | None, l
 
 @dataclass
 class EnergyPosterior:
-    """The exact posterior ``q(E | Q)`` at a known vertex: a Gamma distribution cut to ``[low, high]``.
+    """The exact posterior ``p(E | Q)`` at a known vertex: a Gamma distribution cut to ``[low, high]``.
 
-    ``q(E | Q) ~ (Y kappa E)^Q exp(-Y kappa E)`` on ``[low, high]``: shape ``Q + 1``, rate ``Y kappa``. Every array
+    ``p(E | Q) ~ (Y kappa E)^Q exp(-Y kappa E)`` on ``[low, high]``: shape ``Q + 1``, rate ``Y kappa``. Every array
     broadcasts (a batch of ``Q`` against a grid of energies, for example). Made by :func:`energy_posterior`.
     """
 
     shape: np.ndarray  #: Q + 1
-    rate: np.ndarray  #: Y kappa [1/MeV]
+    rate: np.ndarray  #: Y kappa [MeV^-1]
     low: float  #: lower end of the energy prior [MeV]
     high: float  #: upper end of the energy prior [MeV]
     _log_norm: torch.Tensor = field(repr=False)
 
     def log_pdf(self, energy: ArrayLike) -> np.ndarray:
-        """Log-density at ``energy`` [log(1/MeV)]; ``-inf`` outside the prior range."""
+        """Log-density at ``energy`` [log(MeV^-1)]; ``-inf`` outside the prior range."""
         e = _t(energy)
         a, rate = _t(self.shape), _t(self.rate)
         inside = (e >= self.low) & (e <= self.high)
@@ -180,7 +180,7 @@ class EnergyPosterior:
         return torch.where(inside, lp, -math.inf).numpy()
 
     def pdf(self, energy: ArrayLike) -> np.ndarray:
-        """Density at ``energy`` [1/MeV]."""
+        """Density at ``energy`` [MeV^-1]."""
         return np.exp(self.log_pdf(energy))
 
     def cdf(self, energy: ArrayLike) -> np.ndarray:
@@ -216,7 +216,7 @@ def energy_posterior(
     """Return the exact posterior of the energy at a known vertex, given the total charge ``Q`` (N1).
 
     ``Q ~ Poisson(Y kappa E)`` and a flat prior in ``[E_min, E_max]`` give
-    ``q(E | Q) = Gamma(E; Q + 1, Y kappa)`` cut to the prior range and normalized there.
+    ``p(E | Q) = Gamma(E; Q + 1, Y kappa)`` cut to the prior range and normalized there.
 
     Parameters
     ----------
@@ -229,7 +229,7 @@ def energy_posterior(
         of a preset (then also its light yield), a pair ``(E_min, E_max)`` [MeV] or ``None`` for the stage-1 prior
         (0.5, 5) MeV.
     light_yield
-        ``Y`` [photons/MeV]; default 1000 (or the configuration's).
+        ``Y`` [MeV^-1]; default 1000 (or the configuration's).
 
     Returns
     -------
@@ -254,10 +254,10 @@ def energy_evidence(
 
     ::
 
-        int Poisson(Q; Y kappa E) pi(E) dE
+        int Poisson(Q; Y kappa E) p(E) dE
             = [P(Q + 1, Y kappa E_max) - P(Q + 1, Y kappa E_min)] / (Y kappa (E_max - E_min))
 
-    with the flat prior ``pi(E) = 1 / (E_max - E_min)`` and the regularized lower incomplete Gamma function ``P``.
+    with the flat prior ``p(E) = 1 / (E_max - E_min)`` and the regularized lower incomplete Gamma function ``P``.
 
     Parameters
     ----------
@@ -294,10 +294,10 @@ class GridPosterior:
 
     x: np.ndarray  #: x0 of every grid point [m], shape [n_grid, n_grid]
     y: np.ndarray  #: y0 of every grid point [m], shape [n_grid, n_grid]
-    density: np.ndarray  #: posterior density of (x0, y0) [1/m^2], shape [n_grid, n_grid] (0 outside the detector)
+    density: np.ndarray  #: posterior density of (x0, y0) [m^-2], shape [n_grid, n_grid] (0 outside the detector)
     cell_area: float  #: area of one grid cell [m^2]
     energy: np.ndarray  #: grid of E [MeV]
-    energy_density: np.ndarray  #: marginal posterior density of E [1/MeV]
+    energy_density: np.ndarray  #: marginal posterior density of E [MeV^-1]
     mean: np.ndarray  #: posterior mean of (x0, y0, E)
     covariance: np.ndarray  #: posterior covariance of (x0, y0, E), shape [3, 3]
     edge_mass: float  #: posterior mass in the outer 10% of the grid on each side (small if the grid holds it)

@@ -38,7 +38,7 @@ class _Arrays:
 class Truth(_Arrays):
     """True parameters of every event (arrays of length ``n_events``)."""
 
-    event_id: np.ndarray  #: event number (int64), unique within a data set
+    event_id: np.ndarray  #: event number (int64), unique within a dataset
     x: np.ndarray  #: vertex x0 [m] (float32)
     y: np.ndarray  #: vertex y0 [m] (float32)
     energy: np.ndarray  #: energy E [MeV] (float32)

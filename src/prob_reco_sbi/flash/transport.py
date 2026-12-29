@@ -162,7 +162,7 @@ def transport(
     track_events
         Record the paths of the photons of the first ``track_events`` events of the batch.
     track_photons
-        Record at most this many photons per recorded event (``None``: all of them).
+        Record at most this many photons per stored event (``None``: all of them).
 
     Returns
     -------
@@ -170,8 +170,8 @@ def transport(
         Fate, final sensor, path length and numbers of scatterings and reflections of every photon.
     """
     geometry, optics = config.geometry, config.optics
-    mu_absorb = 1.0 / optics.absorption_length if optics.absorption else 0.0  # absorption coefficient [1/m]
-    mu_scatter = 1.0 / optics.scattering_length if optics.scattering else 0.0  # scattering coefficient [1/m]
+    mu_absorb = 1.0 / optics.absorption_length if optics.absorption else 0.0  # absorption coefficient [m^-1]
+    mu_scatter = 1.0 / optics.scattering_length if optics.scattering else 0.0  # scattering coefficient [m^-1]
     mu = mu_absorb + mu_scatter
     p_absorb = mu_absorb / mu if mu > 0 else 0.0  # probability that a bulk interaction is an absorption
     rho = optics.reflectivity if optics.reflection else 0.0  # reflection off: black wall
@@ -264,7 +264,7 @@ def emit(
 def free_path(n: int, mu: float, generator: torch.Generator) -> torch.Tensor:
     """Distances to the next bulk interaction, ``s ~ Exp(mu)``, i.e. ``p(s) = mu exp(-mu s)``.
 
-    Inverse-transform sampling: the cumulative distribution ``F(s) = 1 - exp(-mu s)`` gives
+    Inverse-transform sampling: the cumulative distribution function ``F(s) = 1 - exp(-mu s)`` gives
     ``s = -log(1 - u) / mu`` for ``u ~ U(0, 1)`` (``1 - u`` is never 0, so ``s`` is finite). With ``mu = 0``
     (absorption and scattering both off) there is no bulk interaction: the distance is infinite, the photon flies
     straight to the wall, and no random number is drawn.
@@ -344,8 +344,8 @@ def sample_rayleigh_angle(n: int, generator: torch.Generator) -> torch.Tensor:
     """Rayleigh scattering angles in 2D, ``p(theta) = (1 + cos^2 theta) / (3 pi)`` on ``[0, 2 pi)``.
 
     Inverse-transform sampling: ``theta`` solves ``F(theta) = u`` for ``u ~ U(0, 1)`` and the cumulative distribution
-    ``F(theta) = (3 theta / 2 + sin(2 theta) / 4) / (3 pi)``. Newton's method starts from ``theta = 2 pi u``, which is
-    at most 1/4 rad off; since ``F'(theta) = p(theta) >= 1 / (3 pi)``, four iterations reach float32 precision.
+    function ``F(theta) = (3 theta / 2 + sin(2 theta) / 4) / (3 pi)``. Newton's method starts from ``theta = 2 pi u``,
+    which is at most 1/4 rad off; since ``F'(theta) = p(theta) >= 1 / (3 pi)``, four iterations reach float32 precision.
 
     Parameters
     ----------
@@ -371,7 +371,7 @@ def sample_rayleigh_angle(n: int, generator: torch.Generator) -> torch.Tensor:
 def sample_lambertian_angle(n: int, generator: torch.Generator) -> torch.Tensor:
     """Angles to the wall normal for diffuse (Lambertian) reflection, ``p(alpha) = cos(alpha) / 2``.
 
-    The cumulative distribution on ``[-pi/2, pi/2]`` is ``F(alpha) = (1 + sin alpha) / 2``, so
+    The cumulative distribution function on ``[-pi/2, pi/2]`` is ``F(alpha) = (1 + sin alpha) / 2``, so
     ``alpha = arcsin(2 u - 1)`` with ``u ~ U(0, 1)``.
 
     Returns

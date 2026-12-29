@@ -3,7 +3,7 @@
 In stage 1 you saw how hard it is to go back from the detector response to the event, and in stage 2a you learned
 normalizing flows in one dimension. Now a network learns the posterior of the event parameters
 $\theta = (x_0, y_0, E)$ from simulated events: neural posterior estimation (NPE). The flow of 2a becomes conditional
-on the observations, then a chain of three such flows, then a flow from a library. Wherever the toy allows it, every
+on the observations, then a chain of three such flows, then a model from a library. Wherever the toy allows it, every
 model is compared with an exact posterior.
 
 - **Core tasks:** N1 to N5 (about 9.5 hours). **Bonus:** NB1 and NB2.
@@ -115,33 +115,31 @@ a folder outside the repository.
 | $\theta = (x_0, y_0, E)$ | the event parameters: the vertex [m] and the energy [MeV]; in N1 only $E$ |
 | $x$ | the observations: what the network is given for one event |
 | $x_o$ | one observed event, whose posterior is asked |
-| $\pi(\theta)$ | the prior of stage 1: the vertex uniform in the disc, $E$ uniform in [0.5, 5] MeV |
-| $p(x \mid \theta)$ | the likelihood: the density of the observations, known in general only through the simulator |
+| $p(\theta)$ | the prior of stage 1: the vertex uniform in the disc, $E$ uniform in [0.5, 5] MeV |
+| $p(x \mid \theta)$ | the likelihood: the density of the observations, known in general only through the simulator; it has a formula in N1 and N2 |
 | simulator | the toy of stage 1 (`flashsim`): it draws observations for given parameters, $x \sim p(x \mid \theta)$ |
-| $\mathcal{L}(x \mid \theta)$ | the likelihood as a function of $\theta$, where it has a formula (N1, N2) |
 | $\kappa_j(x_0, y_0)$, $\kappa = \sum_j \kappa_j$ | probability that a photon from the vertex is detected by sensor $j$; the light collection $\langle Q \rangle / (Y E)$ |
 | $\mu_j = Y E\ \kappa_j$ | the expected charge of sensor $j$ |
-| $q(\theta \mid x)$ | the posterior, $q(\theta \mid x) \propto \mathcal{L}(x \mid \theta)\ \pi(\theta)$ |
-| $\hat q(\theta \mid x)$ | the posterior estimated by the network; the hat marks a learned density |
-| $\phi$ | the parameters of the network (all its weights) |
-| $f_\phi$ | the transformation of the flow, in the normalizing direction: $z = f_\phi(\theta \mid x)$ |
+| $p(\theta \mid x)$ | the exact posterior, $p(\theta \mid x) \propto p(x \mid \theta)\ p(\theta)$ |
+| $\hat p(\theta \mid x)$ | the posterior of the network; the hat marks the density that a network returns |
+| $\phi$ | the weights of the network |
+| $f_\phi$ | the transformation of the flows, in the normalizing direction: $z = f_\phi(\theta \mid x)$ |
 | $z$, $p_Z$ | the base variable and the base density, the standard normal |
 | normalizing, generative direction | from $\theta$ to $z$ (the density), from $z$ to $\theta$ (samples) |
 | $\tilde\theta$ | the parameters after the fixed transforms of the package to unbounded, standardized coordinates (no edges; mean 0 and standard deviation 1 over the training pairs) |
 | $h(x)$ | the output of the input embedding block, a network that summarizes the observations |
 | $\psi_i$ | the conditioning variables of factor $i$ of the chain, $\psi_i = (h(x), \tilde\theta_1, \dots, \tilde\theta_{i-1})$ |
 | parameters head | the network that turns $\psi_i$ into the $3K - 1$ parameters of the spline of factor $i$ |
-| $\mathcal{L}(\phi)$ | the loss, $-\sum_{i=1}^{N} \log \hat q(\theta_i \mid x_i)$ over $N$ training pairs (the code takes the mean over a minibatch) |
-| $D_\mathrm{KL}(q \ \Vert\ \hat q)$ | the forward Kullback-Leibler divergence, in nats |
+| $L(\phi)$ | the loss, $-\sum_{i=1}^{N} \log \hat p(\theta_i \mid x_i)$ over $N$ training pairs (the code takes the mean over a minibatch) |
+| $D_\mathrm{KL}(p \parallel \hat p)$ | the forward Kullback-Leibler divergence, in nats |
 | nat | the unit of KL divergences, entropies and losses computed with the natural logarithm (1 nat ≈ 1.44 bits) |
 | $K$, $B$ | the number of bins and the bound of a spline, as in 2a |
-| $N_\mathrm{flows}$ | the number of flows in a sequence: 1 in every factor of the chain, 3 in zuko's flow |
+| $N_\mathrm{flows}$ | the number of flows in a sequence: 1 in every factor of the chain, 3 in zuko's model |
 | $r_0$, $Q$, $Y$, $n_j$, $\tau_j$, $t_0$ | as in stage 1: the radius of the vertex, the total charge, the light yield, the charge and the mean time of sensor $j$, the event time |
 
-Two changes from 2a. The flow now acts on the parameters $\theta$ and is conditioned on the observations $x$; in 2a
-it acted on $x$. The target is the posterior $q$ and the model is $\hat q$; in 2a the target was $p$ and the model
-$q$. 2a also wrote $\varphi$ for the standard normal density; from now on the base density is $p_Z$, because $\phi$
-are the weights of the network.
+One change from 2a. The flows now act on the parameters $\theta$ and are conditioned on the observations $x$; in 2a they
+acted on $x$. The target is the posterior $p$ and the model is $\hat p$, as in 2a. 2a also wrote $\varphi$ for the
+standard normal density; from now on the base density is $p_Z$, because $\phi$ are the weights of the network.
 
 ---
 
@@ -167,41 +165,41 @@ Measure the light collection $\kappa = \langle Q \rangle / (Y E)$. Is $Q$ Poisso
 (variance over mean)?
 
 **N1.2** *(medium)* The exact posterior. With $Q \sim \mathrm{Poisson}(Y \kappa E)$ and the flat prior,
-$q(E \mid Q)$ is a Gamma distribution cut to the prior range. Write its density and draw it for $Q$ = 150, 650 and
+$p(E \mid Q)$ is a Gamma distribution cut to the prior range. Write its density and draw it for $Q$ = 150, 650 and
 1250, on top of the histogram of the energies of the simulated events with that $Q$. How wide may you make the window
 of $Q$ to get more events?
 
 **N1.3** *(medium)* The simplest conditional density, a Gaussian: a network maps $\ln Q$ to a mean $m$ and a width
-$s$, $\hat q(E \mid Q) = \mathcal{N}(E;\ m, s^2)$. Train it on the training pairs with minibatches and the loss
-$\mathcal{L}(\phi)$. Show the training and validation loss against the epoch, and $\hat q$ against $q$ for the three
+$s$, $\hat p(E \mid Q) = \mathcal{N}(E;\ m, s^2)$. Train it on the training pairs with minibatches and the loss
+$L(\phi)$. Show the training and validation loss against the epoch, and $\hat p$ against $p$ for the three
 $Q$ of N1.2.
 
-**N1.4** *(easy)* The exact $D_\mathrm{KL}(q \ \Vert\ \hat q)$ by quadrature, against $Q$, for the Gaussian.
+**N1.4** *(easy)* The exact $D_\mathrm{KL}(p \parallel \hat p)$ by quadrature, against $Q$, for the Gaussian.
 
 **N1.5** *(medium)* The conditional flow: the network now returns the $3K - 1$ parameters of a spline with $K = 16$
-bins, on the standardized energy; same loop. Show $\hat q$ against $q$, and the KL against $Q$ for both models.
+bins, on the standardized energy; same loop. Show $\hat p$ against $p$, and the KL against $Q$ for both models.
 Does the flow beat the Gaussian anywhere? Why is the Gaussian already this good at the center?
 
 **N1.6** *(medium)* The edges of the prior. For the $Q$ of events near the energy limits (e.g. $E$ = 0.52 and
-4.95 MeV), how much of $\hat q$ lies outside the prior, for the Gaussian and for the flow? Switch on the logit
+4.95 MeV), how much of $\hat p$ lies outside the prior, for the Gaussian and for the flow? Switch on the logit
 transform of the package and train the flow again: where does it now beat the Gaussian? Why does the transform work,
 and what is its relative in F5? What does the network say about an event of 8 MeV (T1.2)?
 
 **Deliverables:** $Q$ against $E$ with $\kappa$ and the variance over the mean (N1.1); three exact posteriors on top
-of their histograms (N1.2); the loss curves and $\hat q$ against $q$ for the Gaussian (N1.3) and for the flow (N1.5);
-the KL against $Q$ for the three models in one figure (N1.4 to N1.6); $\hat q$ at an edge without and with the
+of their histograms (N1.2); the loss curves and $\hat p$ against $p$ for the Gaussian (N1.3) and for the flow (N1.5);
+the KL against $Q$ for the three models in one figure (N1.4 to N1.6); $\hat p$ at an edge without and with the
 transform, and the posterior of the 8 MeV event (N1.6).
 
 **Hints**
 - [`pairs_to_posterior.gif`](../../docs/npe.md#from-the-density-of-the-observations-to-the-posterior) shows why a narrow
-  window in $Q$ is a posterior. $Y$ = 1000 photons/MeV. $Q$ itself is
+  window in $Q$ is a posterior. $Y$ = 1000 $\text{MeV}^{-1}$. $Q$ itself is
   `load("data/n1_center.h5").response.charge.sum(axis=1)` (`load` from `prob_reco_sbi.flash`).
 - N1.1: at a given $E$ the mean of $Q$ is $Y \kappa E$; average $(Q - Y \kappa E)^2 / (Y \kappa E)$ over the events.
 - N1.2: the derivation, step by step, is in [docs/npe.md](../../docs/npe.md#one-parameter-the-energy-at-a-known-vertex).
   `energy_posterior(Q, kappa)` returns the exact posterior with `pdf`, `mean` and `std`, for the check.
 - N1.3: standardize $\ln Q$ and $E$ with the means and standard deviations of the training pairs. A density of the
   standardized energy $\tilde E$ becomes one of $E$ by the change of variables,
-  $\log \hat q(E) = \log \hat q(\tilde E) - \log \mathrm{std}(E)$. Let the network return $\log s$, so that
+  $\log \hat p(E) = \log \hat p(\tilde E) - \log \mathrm{std}(E)$. Let the network return $\log s$, so that
   $s > 0$. A skeleton:
   ```python
   import torch
@@ -236,14 +234,14 @@ transform, and the posterior of the 8 MeV event (N1.6).
 - N1.5: `rq_spline(theta, params, bound)` is the spline of 2a with one set of knots per value: `params` has the shape
   `[N, 3K - 1]`, one row per pair, and it returns $z$ and $\log \lvert \mathrm{d}z/\mathrm{d}\theta \rvert$. Zero
   parameters give the identity: start the last layer of the network at zero (`torch.nn.init.zeros_`), so that
-  $\hat q$ starts as $\mathcal{N}(0, 1)$ in $\tilde E$. Use `bound=5`. See
+  $\hat p$ starts as $\mathcal{N}(0, 1)$ in $\tilde E$. Use `bound=5`. See
   [`conditional_flow.gif` and `energy_training.gif`](../../docs/npe.md#the-conditional-flow), drawn for the flow with
   the logit of N1.6. The package version is `ConditionalFlow1D(bins=16, unbounded=False)`.
 - N1.6: `energy_to_unbounded(E)` returns $u = \mathrm{logit}[(E - E_\mathrm{min}) / (E_\mathrm{max} - E_\mathrm{min})]$,
   with $\mathrm{logit}\ p = \log[p / (1 - p)]$, and $\log \lvert \mathrm{d}u/\mathrm{d}E \rvert$: standardize $u$,
-  put the flow on it, and add the log-Jacobian to $\log \hat q$. See
+  put the flow on it, and add the log-Jacobian to $\log \hat p$. See
   [`coordinates_map.png`](../../docs/npe.md#the-coordinates); the package version is `ConditionalFlow1D(bins=16)`.
-  The mass outside the prior: integrate $\hat q$ beyond the limits, or count samples outside. An event of 8 MeV (a
+  The mass outside the prior: integrate $\hat p$ beyond the limits, or count samples outside. An event of 8 MeV (a
   fixed energy is not limited to the prior range; its $x$ is `observations(data.response.charge, None, "q")` with
   `data = load("data/n1_8mev.h5")`):
   ```bash
@@ -262,14 +260,14 @@ photon flies straight, and the likelihood has a formula.
 `PosteriorEstimator`), `fit`, `AutoregressiveFlow` (the package chain, to compare with), `detection_probability`,
 `energy_evidence`, `grid_posterior` (the check of N2.4, the tool of N2.6) and `credible_levels`.
 
-**At the meeting.** *Figure:* the exact posterior against the flow for the event near the wall (N2.5). *Why:* the
-loss is one number for all events. Where is the flow of the short budget farthest from the exact posterior, and why
+**At the meeting.** *Figure:* the exact posterior against the chain for the event near the wall (N2.5). *Why:* the
+loss is one number for all events. Where is the chain of the short budget farthest from the exact posterior, and why
 there?
 
 The chain is the product rule, every factor a conditional spline as in N1.5:
 
 ```math
-\hat q(\theta \mid x) = \hat q(x_0 \mid \psi_1)\, \hat q(y_0 \mid \psi_2)\, \hat q(E \mid \psi_3), \qquad
+\hat p(\theta \mid x) = \hat p(x_0 \mid \psi_1)\, \hat p(y_0 \mid \psi_2)\, \hat p(E \mid \psi_3), \qquad
 \psi_i = \big(h(x), \tilde\theta_1, \dots, \tilde\theta_{i-1}\big).
 ```
 
@@ -286,25 +284,25 @@ same budget and seed. Show the training and validation loss against the epoch, y
 $r_0$ < 0.2 m. Write the Poisson likelihood of the 32 charges,
 
 ```math
-\mathcal{L}(x \mid \theta) = \prod_{j=1}^{32} \frac{\mu_j^{n_j}\, e^{-\mu_j}}{n_j!}, \qquad
+p(x \mid \theta) = \prod_{j=1}^{32} \frac{\mu_j^{n_j}\, e^{-\mu_j}}{n_j!}, \qquad
 \mu_j = Y E\, \kappa_j(x_0, y_0),
 ```
 
 on a grid of $(x_0, y_0)$, with $E$ integrated out. Show the exact 68% and 95% contours with the samples of your
-chain of N2.3 in $(x_0, y_0)$, and the exact and the flow posterior of $E$.
+chain of N2.3 in $(x_0, y_0)$, and the exact posterior of $E$ with the one of the chain.
 
 **N2.5** *(easy)* The same for an event near the wall, the first test event with $r_0$ > 0.9 m.
 
-**N2.6** *(easy)* Many events: the width of $\hat q$ over the width of $q$ against $r_0$, for the first 200 test
+**N2.6** *(easy)* Many events: the width of $\hat p$ over the width of $p$ against $r_0$, for the first 200 test
 events, with the short and with the default budget.
 
 **Deliverables:** the number of parameters and the loss of the untrained chain (N2.1); the sampling check (N2.2); the
-loss curves of both chains (N2.3); exact against flow for the central and for the wall event (N2.4, N2.5); the width
+loss curves of both chains (N2.3); exact against chain for the central and for the wall event (N2.4, N2.5); the width
 ratio against $r_0$ for both budgets (N2.6).
 
 **Hints**
 - N2.1: write your chain as a subclass of `PosteriorEstimator`. The base class maps $\theta$ to $\tilde\theta$ (the
-  coordinate map and the standardization, with their Jacobian) and standardizes $x$; you write the learned part.
+  coordinate map and the standardization, with their Jacobian) and standardizes $x$; you write the trainable part.
   Then `log_prob`, `sample` and `fit` work as for the package's models. See
   [`chain_diagram.png`](../../docs/npe.md#the-chain). `mlp(n_in, hidden, n_out)` is a fully connected network with
   ReLU between its layers.
@@ -333,15 +331,15 @@ ratio against $r_0$ for both budgets (N2.6).
           """Generative direction: z [N, 3] and h [N, 32] -> theta~ [N, 3]."""
           ...  # N2.2
   ```
-- N2.1: an untrained chain is the identity in $\tilde\theta$. What is $\hat q$ in $\tilde\theta$ then, and what is
-  the mean of $-\log \hat q$ over the training pairs? Remember the Jacobian of $\theta \to \tilde\theta$
+- N2.1: an untrained chain is the identity in $\tilde\theta$. What is $\hat p$ in $\tilde\theta$ then, and what is
+  the mean of $-\log \hat p$ over the training pairs? Remember the Jacobian of $\theta \to \tilde\theta$
   (`chain.theta_to_tilde(theta)` returns it, after `chain.set_standardization(theta, x)`). `chain.n_params` counts
   the parameters.
 - N2.2: `rq_spline_inverse(z, params, bound)`. Factor $i$ needs $\tilde\theta_1, \dots, \tilde\theta_{i-1}$, which
   are known when you invert the factors in order. `chain(samples, x_o)` returns $z$ and the log-determinant; compare
   every column of $z$ with $\mathcal{N}(0, 1)$, e.g. with `ks_statistic` of 2a. See
   [`chain_sampling.gif`](../../docs/npe.md#the-chain).
-- N2.3: the loss is $-\log \hat q$ with $\hat q$ a density per $\mathrm{m}^2\ \mathrm{MeV}$, so it can be negative.
+- N2.3: the loss is $-\log \hat p$ with $\hat p$ a density per $\mathrm{m}^2\ \mathrm{MeV}$, so it can be negative.
   `history.epoch`, `history.train_loss`, `history.val_loss` and `history.seconds` hold the curves and the wall time.
   See [`posterior_training.gif`](../../docs/npe.md#the-chain). `save_model` stores only the models of the package:
   save your chain with `torch.save(model.state_dict(), path)`. With the same seeds, and its layers built in the order
@@ -349,8 +347,8 @@ ratio against $r_0$ for both budgets (N2.6).
 - N2.4: the derivation is in
   [docs/npe.md](../../docs/npe.md#three-parameters-the-vertex-and-the-energy-with-straight-light).
   `detection_probability(X, Y, "absorb")` returns $\kappa_j$ on a grid, shape `[..., 32]`, and
-  `energy_evidence(Q, kappa)` the logarithm of the integral over $E$ (with the prior and $Y$ of stage 1). Center a
-  grid of about 161 by 161 points on the flow samples, a few of their standard deviations wide, and check that the
+  `energy_evidence(Q, kappa)` the logarithm of the integral over $E$ (with the prior and $Y$ of stage 1). Center a grid
+  of about 161 by 161 points on the samples of the chain, a few of their standard deviations wide, and check that the
   exact posterior falls off well before the edges. At a fixed vertex the energy posterior is that of N1.2 with
   $\kappa(x_0, y_0)$; the marginal of $E$ (its posterior alone, the vertex integrated out) is their mixture, weighted
   with the vertex posterior. `energy_posterior(Q, kappa)` takes an array of $\kappa$, one per grid point, and its
@@ -362,11 +360,11 @@ ratio against $r_0$ for both budgets (N2.6).
   radial and tangential directions of the vertex.
 - N2.6: `grid_posterior` takes about a second per event; save its results. The width of the vertex posterior is
   $\sqrt{\mathrm{var}\ x_0 + \mathrm{var}\ y_0}$ (`vertex_width` of the exact one), the same from the samples of
-  $\hat q$. For the default budget, train the package chain (or yours).
+  $\hat p$. For the default budget, train the package chain (or yours).
 
 ## N3 The full detector (about 2 hours)
 
-**Goal:** what do scattering, reflection and the times do to the answer, across the detector? Posteriors that have no
+**Goal:** what do scattering, reflection and the times do to the posterior, across the detector? Posteriors that have no
 exact reference: read them, and compare them with the naive estimators of stage 1.
 
 **Data:** preset `full`, charges and times: $x$ = 32 log charges and 32 relative times (`"charge+time"`).
@@ -473,7 +471,7 @@ models (N4.5).
 
 ## N5 The same with a library (about 1.5 hours)
 
-**Goal:** a standard flow from a library in your own training, and how to compare two models.
+**Goal:** standard flows from a library in your own training, and how to compare two models.
 
 **From the package:** everything; from zuko: `zuko.flows.NSF`, a neural spline flow with $N_\mathrm{flows} = 3$
 flows in alternating order of the parameters, each a spline whose parameters come from one masked conditioning
@@ -483,7 +481,7 @@ network (see [`masked_flow_diagram.png`](../../docs/npe.md#the-library)). zuko c
 import zuko
 
 flow = zuko.flows.NSF(features=3, context=64, transforms=3, hidden_features=[128, 128])
-log_q = flow(x).log_prob(theta)  # x [N, 64], theta [N, 3] -> [N]
+log_p_hat = flow(x).log_prob(theta)  # x [N, 64], theta [N, 3] -> [N]
 samples = flow(x[0]).sample((500,))  # [500, 3]
 ```
 
@@ -509,7 +507,7 @@ $r_0$ for the chain and for zuko (N5.3); the numbers of N4.3 and N4.4 for both m
 refer to N5.2 to N5.4 (N5.5).
 
 **Hints**
-- N5.1: a skeleton of the adapter. The base class passes the standardized observations $\tilde x$ to the learned
+- N5.1: a skeleton of the adapter. The base class passes the standardized observations $\tilde x$ to the trainable
   part as the context:
   ```python
   import zuko
@@ -549,8 +547,8 @@ to the mirror axis; your chain in the generative direction, coordinate by coordi
 **Deliverables:** the quantities of NB1 against the number of simulations and of epochs; the GIF of NB2.
 
 **Hints**
-- NB1: reuse the exact posteriors of N2.6. The shift of the mean: the distance between the means of $\hat q$ and $q$
-  in units of the width of $q$. Keep the validation set fixed for every budget.
+- NB1: reuse the exact posteriors of N2.6. The shift of the mean: the distance between the means of $\hat p$ and $p$
+  in units of the width of $p$. Keep the validation set fixed for every budget.
 - NB2: `fit(..., every=1)` keeps a snapshot after every epoch and `extra_steps=range(0, 200, 10)` more within the
   first epoch; `history.restore(flow, i)` loads snapshot `i` and `history.snapshot_epoch` says when it was taken. A
   GIF grows with the number of frames and the dpi: keep both modest.

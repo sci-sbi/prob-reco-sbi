@@ -1,9 +1,10 @@
 """Neural posterior estimation (NPE) for the toy detector: conditional flows of the event parameters, from scratch.
 
-A posterior model ``q^(theta | x)`` is a flow of the event parameters ``theta = (x0, y0, E)`` conditioned on the
-observations ``x`` of an event. It is trained on simulated pairs ``{theta_i, x_i}`` by maximum likelihood, the forward
-KL divergence of 2a averaged over the observations, and afterwards gives the posterior of any observation without new
-simulations (amortized inference). Where the toy has a likelihood formula, the exact posterior is the reference.
+A posterior model ``p_hat(theta | x)`` is made of flows of the event parameters ``theta = (x0, y0, E)`` conditioned on
+the observations ``x`` of an event. It is trained on simulated pairs ``{theta_i, x_i}`` by maximum likelihood, the
+forward KL divergence of 2a averaged over the observations, and afterwards gives the posterior of any observation
+without new simulations (amortized inference). Where the toy has a likelihood formula, the exact posterior is the
+reference.
 
 Quick start::
 

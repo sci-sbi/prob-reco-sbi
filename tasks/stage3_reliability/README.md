@@ -5,10 +5,10 @@ you believe the ± 0.1? For simple events you compared the network with the exac
 there is no exact posterior. This stage shows how to check a posterior without one. All you need are simulated
 events, because for them you know the truth.
 
-<p align="center"><img src="../../docs/img/reliability/same_flash_again.gif" width="760" alt="Animation: the same flash of light is simulated forty times; two networks answer with a region every time; on the left the regions are as large as the scatter of the answers and mostly hold the true vertex, on the right they are tiny and miss it"></p>
+<p align="center"><img src="../../docs/img/reliability/same_flash_again.gif" width="760" alt="Animation: the same flash of light is simulated forty times; two networks return a region every time; on the left the regions are as large as the variability of the estimates and mostly hold the true vertex, on the right they are tiny and miss it"></p>
 
-*The same flash, simulated again and again. The left network is reliable: the error that it claims is the real scatter
-of its answers. The right one is much too sure of itself.*
+*The same flash, simulated again and again. The left network is reliable: its estimated uncertainty is the real
+variability of its estimates. The right one is overconfident.*
 
 - **Core tasks:** R1 to R3 (about 4.5 hours). **Bonus:** RB.
 - **One week, one meeting.** For every section, be ready to explain its figure in your own words and to answer its
@@ -64,9 +64,9 @@ name, a few sentences per question with the numbers you measured, and your code 
 | word | meaning |
 |---|---|
 | 68% interval | the central 68% of the posterior samples: 16% of them lie below it and 16% above |
-| credible level $\alpha$ | the probability with which an interval claims to hold the truth, here 68% |
+| credibility level $\alpha$ | the probability with which an interval should hold the truth, here 68% |
 | coverage | the fraction of the events whose interval holds the truth |
-| calibrated, honest | the coverage equals the credible level, at every level |
+| calibrated | the coverage equals the credibility level, at every level |
 | overconfident | the posteriors are too narrow: the ranks pile up at both ends, and the coverage is below the level |
 | underconfident | the posteriors are too wide: the ranks pile up in the middle, and the coverage is above the level |
 | biased | the posteriors are shifted: the ranks pile up at one end, and the coverage is below the level too |
@@ -84,7 +84,7 @@ All other symbols are those of [2b](../stage2b_npe/README.md#notation).
 
 <p align="center"><img src="../../docs/img/reliability/rank_histogram.gif" width="760" alt="Animation: for one event after another, the posterior samples below the true energy are counted, and the event drops into the histogram of the ranks"></p>
 
-**Goal:** find out whether your network is honest, using only events whose truth you know.
+**Goal:** find out whether your network is calibrated, using only events whose truth you know.
 
 **Data:** your network of N3.1 and the 5000 test events.
 
@@ -103,7 +103,7 @@ the true energy, one bar per event, and color the bars that miss the truth. How 
 shows both: for every event, the fraction of the samples below the true value, for $x_0$, $y_0$ and $E$. Draw the
 histogram of the 5000 ranks in 20 bins with the range of chance. Is it flat?
 
-**R1.3** *(easy)* The coverage curve: for the credible levels from 0 to 1, the fraction of the events whose central
+**R1.3** *(easy)* The coverage curve: for the credibility levels from 0 to 1, the fraction of the events whose central
 interval holds the truth, for $x_0$, $y_0$ and $E$, with the diagonal. Read off the coverage at 68% and at 95%.
 
 **R1.4** *(easy)* A posterior that knows nothing. Forget the network: take 1000 draws from the prior as the
@@ -137,7 +137,7 @@ values at 68% and 95% (R1.3); the same two figures for the prior, and both width
   ```
   The width of the vertex posterior is $\sqrt{\mathrm{var}(x_0) + \mathrm{var}(y_0)}$, as in N2.6.
 
-## R2 When is a network too sure of itself? (about 1.5 hours)
+## R2 When is a network overconfident? (about 1.5 hours)
 
 <p align="center"><img src="../../docs/img/reliability/calibration_shapes.gif" width="760" alt="Animation: a posterior becomes too narrow, too wide and shifted, and the rank histogram and the coverage curve change with it"></p>
 
@@ -266,7 +266,7 @@ predictive check with less light (R3.4).
 
 **RB1** *(medium)* The whole posterior at once. The highest-density region of level $\alpha$ is the smallest region
 that holds the fraction $\alpha$ of the posterior, for $x_0$, $y_0$ and $E$ together. It holds the truth when at most
-the fraction $\alpha$ of the samples has a higher density $\hat q(\theta \mid x)$ than the truth. Draw its coverage
+the fraction $\alpha$ of the samples has a higher density $\hat p(\theta \mid x)$ than the truth. Draw its coverage
 curve for your network and for the network of R2.1.
 
 **RB2** *(easy)* An ensemble. Train the network of R2.1 with three seeds and mix their samples, a third from each. How

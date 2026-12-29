@@ -7,23 +7,23 @@ observations ``x~``::
     u        = to_unbounded(theta)              the fixed map of the coordinates (off with unbounded=False)
     theta~   = (u - mean_u) / std_u             standardization of the parameters, stored in buffers
     x~       = (x - mean_x) / std_x             standardization of the observations, stored in buffers
-    z        = f_phi(theta~ | x~)               the learned transformation (normalizing direction)
+    z        = f_phi(theta~ | x~)               the trained transformation (normalizing direction)
 
-    log q^(theta | x) = log p_Z(z) + log|det dz/dtheta~| + log|det dtheta~/dtheta|,    p_Z = N(0, I).
+    log p_hat(theta | x) = log p_Z(z) + log|det dz/dtheta~| + log|det dtheta~/dtheta|,    p_Z = N(0, I).
 
 The standardization is set from the training pairs by :meth:`PosteriorEstimator.set_standardization` (which
 :func:`~prob_reco_sbi.npe.fit` calls). The three models of the course:
 
 * :class:`ConditionalFlow1D`: one parameter; a network maps x~ to the ``3 K - 1`` parameters of one spline
   (the reference of N1.5).
-* :class:`AutoregressiveFlow`: the chain of the product rule, ``q^(theta | x) = prod_i q^(theta_i | psi_i)`` with
+* :class:`AutoregressiveFlow`: the chain of the product rule, ``p_hat(theta | x) = prod_i p_hat(theta_i | psi_i)`` with
   ``psi_i = (h(x), theta~_1, ..., theta~_{i-1})``; ``h`` is the input embedding block, every factor a conditional
   spline whose parameters come from a parameters head.
 * :class:`GaussianChain`: the comparison model, a multivariate normal in theta~ whose mean and covariance come from
   the network (what a regression network with a predicted uncertainty gives).
 
 The network weights start from torch's global random state: call ``torch.manual_seed(seed)`` before building a model
-to make it reproducible. The last layer of every head starts at zero, so a new flow is the identity in theta~ and its
+to make it reproducible. The last layer of every head starts at zero, so a new model is the identity in theta~ and its
 density is the standardized prior shape ``N(0, I)`` in theta~.
 """
 
@@ -69,10 +69,10 @@ def mlp(n_in: int, hidden: Sequence[int], n_out: int, zero_last: bool = False) -
 
 
 class PosteriorEstimator(nn.Module):
-    """Base class of the posterior models: ``q^(theta | x)`` in physical units.
+    """Base class of the posterior models: ``p_hat(theta | x)`` in physical units.
 
     It holds what every model shares: the fixed map to unbounded coordinates, the standardization buffers, the
-    broadcasting of parameters against observations, the density and the sampling. A model implements the learned
+    broadcasting of parameters against observations, the density and the sampling. A model implements the trained
     part in the standardized coordinates, with ``context = self.context(x~)`` (by default ``x~`` itself)::
 
         _forward_tilde(theta_t, context) -> (z, log|det dz/dtheta~|)     rows [N, theta_dim] and [N, n_context]
@@ -86,8 +86,8 @@ class PosteriorEstimator(nn.Module):
         Number of parameters: 3 for ``(x0, y0, E)``, 2 for ``(x0, y0)``, 1 for ``(E,)``; with ``unbounded=False``
         any number.
     unbounded
-        Map theta to unbounded coordinates before the flow (artanh of the radius, logit of the energy). With
-        ``False`` the flow acts on standardized theta directly, and part of ``q^`` can fall outside the prior.
+        Map theta to unbounded coordinates before the flows (artanh of the radius, logit of the energy). With
+        ``False`` the flows act on standardized theta directly, and part of ``p_hat`` can fall outside the prior.
     r_max, energy_range
         The prior range of the vertex radius [m] and of the energy [MeV] (the stage-1 prior by default).
     """
@@ -139,7 +139,7 @@ class PosteriorEstimator(nn.Module):
 
     @property
     def n_params(self) -> int:
-        """Number of learnable parameters phi."""
+        """Number of trainable parameters phi."""
         return sum(p.numel() for p in self.parameters() if p.requires_grad)
 
     @property
@@ -179,7 +179,7 @@ class PosteriorEstimator(nn.Module):
             self.standardized.fill_(True)
 
     def theta_to_tilde(self, theta: ArrayLike) -> tuple[Tensor, Tensor]:
-        """Map theta to the coordinates of the flow: ``theta~`` and ``log|det dtheta~/dtheta|`` (shape ``[...]``)."""
+        """Map theta to the coordinates of the flows: ``theta~`` and ``log|det dtheta~/dtheta|`` (shape ``[...]``)."""
         u, log_det = self._unbound(self._as(theta))
         return (u - self.theta_mean) / self.theta_std, log_det - torch.log(self.theta_std).sum()
 
@@ -196,7 +196,7 @@ class PosteriorEstimator(nn.Module):
         """Conditioning variables computed once per observation from ``x~`` (default: ``x~`` itself)."""
         return x_t
 
-    # ------------------------------------------------------------------------------------------ the learned part
+    # ------------------------------------------------------------------------------------------ the trained part
     def _forward_tilde(self, theta_t: Tensor, context: Tensor) -> tuple[Tensor, Tensor]:
         """``z = f_phi(theta~ | context)`` and ``log|det dz/dtheta~|`` for rows ``[N, theta_dim]``, ``[N, c]``."""
         raise NotImplementedError
@@ -240,7 +240,7 @@ class PosteriorEstimator(nn.Module):
         return z.reshape(*batch, self.theta_dim), log_det.reshape(batch) + log_det0.expand(batch)
 
     def log_prob(self, theta: ArrayLike, x: ArrayLike) -> Tensor:
-        """Log-density ``log q^(theta | x)`` in physical units (per m^2 MeV for ``(x0, y0, E)``).
+        """Log-density ``log p_hat(theta | x)`` in physical units (per m^2 MeV for ``(x0, y0, E)``).
 
         ``theta`` and ``x`` broadcast as in :meth:`forward`. With ``unbounded=True`` parameters outside the prior range
         get ``-inf``.
@@ -303,15 +303,15 @@ class PosteriorEstimator(nn.Module):
 
 
 class ConditionalFlow1D(PosteriorEstimator):
-    """A conditional flow for one parameter: ``q^(theta | x)`` with one spline whose parameters come from a network.
+    """A conditional flow for one parameter: ``p_hat(theta | x)`` with one spline whose parameters come from a network.
 
     ::
 
         params = network(x~)                                  3 K - 1 numbers per observation
         z, log f' = rq_spline(theta~, params, B)
-        log q^(theta | x) = log p_Z(z) + log f' + log|dtheta~/dtheta|
+        log p_hat(theta | x) = log p_Z(z) + log f' + log|dtheta~/dtheta|
 
-    With the defaults it models the energy, ``q^(E | x)``, in the logit coordinate of
+    With the defaults it models the energy, ``p_hat(E | x)``, in the logit coordinate of
     :func:`~prob_reco_sbi.npe.energy_to_unbounded` (the reference of N1.5 and N1.6). Theta has the shape ``[..., 1]``.
 
     Parameters
@@ -357,14 +357,14 @@ class ConditionalFlow1D(PosteriorEstimator):
 
 
 class AutoregressiveFlow(PosteriorEstimator):
-    """The chain of conditional one-dimensional spline flows: ``q^(theta | x) = prod_i q^(theta_i | psi_i)``.
+    """The chain of conditional one-dimensional spline flows: ``p_hat(theta | x) = prod_i p_hat(theta_i | psi_i)``.
 
     ::
 
         h      = embedding(x~)                                   input embedding block, obs_dim -> ... -> n_embed
         psi_i  = (h, theta~_1, ..., theta~_{i-1})                conditioning variables of factor i
         z_i    = rq_spline(theta~_i, heads[i](psi_i), B)         factor i: a spline from its parameters head
-        log q^(theta | x) = sum_i [log p_Z(z_i) + log|dz_i/dtheta~_i|] + log|det dtheta~/dtheta|
+        log p_hat(theta | x) = sum_i [log p_Z(z_i) + log|dz_i/dtheta~_i|] + log|det dtheta~/dtheta|
 
     The normalizing direction (density) is one pass; the generative direction (samples) goes coordinate by
     coordinate, each factor inverted exactly with the coordinates before it already known. With the defaults
@@ -436,17 +436,17 @@ class AutoregressiveFlow(PosteriorEstimator):
 
 
 class GaussianChain(PosteriorEstimator):
-    """The Gaussian comparison model: ``q^(theta~ | x) = N(m(x), L(x) L(x)^T)`` with a full covariance.
+    """The Gaussian comparison model: ``p_hat(theta~ | x) = N(m(x), L(x) L(x)^T)`` with a full covariance.
 
     The network (the same input embedding block as :class:`AutoregressiveFlow` and one head) returns the mean ``m``,
     the log of the diagonal of the lower-triangular ``L`` and its entries below the diagonal. In the language of the
-    chain, every factor ``q^(theta~_i | theta~_<i, x)`` is a Gaussian whose mean depends linearly on the parameters
+    chain, every factor ``p_hat(theta~_i | theta~_<i, x)`` is a Gaussian whose mean depends linearly on the parameters
     before it::
 
         theta~ = m + L z,    z ~ N(0, I),    log|det dz/dtheta~| = -sum_i log L_ii
 
     It is what a regression network with a predicted uncertainty gives: one mode, an ellipse. With
-    ``theta_dim=1`` and ``unbounded=False`` it is the network of N1.3, ``q^(E | Q) = N(m(Q), s(Q)^2)``.
+    ``theta_dim=1`` and ``unbounded=False`` it is the network of N1.3, ``p_hat(E | Q) = N(m(Q), s(Q)^2)``.
 
     Parameters
     ----------

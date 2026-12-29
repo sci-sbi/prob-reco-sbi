@@ -1,22 +1,22 @@
 """Fixed transforms of the event parameters to unbounded coordinates, with their inverses and log-Jacobians.
 
 The prior of the event parameters has edges: the vertex lies in the disc ``r0 <= R`` and the energy in
-``[E_min, E_max]``. A flow with a normal base puts some probability everywhere, so before the flow the parameters are
+``[E_min, E_max]``. Flows with a normal base put some probability everywhere, so before the flows the parameters are
 stretched until the edges lie at infinity::
 
     (x0, y0)  ->  artanh(r0 / R) / r0 * (x0, y0)                   the wall r0 = R moves to infinity
     E         ->  logit((E - E_min) / (E_max - E_min))              the energy limits move to -+ infinity
 
-The flow then works on the unbounded coordinates ``u``, and the change of variables adds the log-Jacobian of this
+The flows then work on the unbounded coordinates ``u``, and the change of variables adds the log-Jacobian of this
 fixed map, ``log|det du/dtheta|``. Every sample sent back with the inverse map lies inside the prior range.
 
 The log-Jacobians::
 
-    vertex:  log|det| = -2 log R - log(1 - q^2) + log(artanh(q) / q),    q = r0 / R
+    vertex:  log|det| = -2 log R - log(1 - rho^2) + log(artanh(rho) / rho),    rho = r0 / R
     energy:  log|det| = -log(E_max - E_min) - log p - log(1 - p),         p = (E - E_min) / (E_max - E_min)
 
 (the radial map ``p -> g(r) p / r`` of the plane has the determinant ``g'(r) g(r) / r``). These are the inverses of
-squashing layers: the relative of the sigmoid layer that a flow with a uniform base needs after it (2a, F5).
+squashing layers: the relative of the sigmoid layer that flows with a uniform base need after them (2a, F5).
 
 Parameter layouts: ``theta[..., 3] = (x0, y0, E)``, ``theta[..., 2] = (x0, y0)`` or ``theta[..., 1] = (E,)``; the
 functions :func:`to_unbounded` and :func:`from_unbounded` pick the map by the size of the last axis.
@@ -65,7 +65,7 @@ def _tensor(v: TensorLike) -> Tensor:
 
 
 def _artanh_ratio(q2: Tensor) -> Tensor:
-    """``artanh(q) / q`` as a function of ``q^2`` (finite value and gradient at ``q = 0``)."""
+    """``artanh(rho) / rho`` as a function of ``rho^2`` (finite value and gradient at ``rho = 0``)."""
     small = q2 < 1e-8
     q = torch.sqrt(torch.where(small, torch.ones_like(q2), q2))
     return torch.where(small, 1 + q2 / 3, torch.atanh(q) / q)

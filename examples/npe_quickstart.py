@@ -6,7 +6,7 @@ Run from the repository root; it takes well under a minute on a CPU (20,000 simu
     python examples/npe_quickstart.py --data data/n3_full_train.h5 --n-train 100000 --epochs 20
 
 It simulates ``--n-train`` events of the full detector (or reads them from ``--data``), trains the chain of
-conditional spline flows ``q^(x0, y0, E | x)`` on the charges and times of the 32 sensors, simulates a new event and
+conditional spline flows ``p_hat(x0, y0, E | x)`` on the charges and times of the 32 sensors, simulates a new event and
 prints its posterior next to the truth and the charge barycenter. If matplotlib is installed it saves
 ``data/npe_quickstart.png``: the posterior samples on the event display, the energy posterior and the loss curves.
 """
@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     """Read the command-line options."""
     parser = argparse.ArgumentParser(description="Train the NPE chain and draw the posterior of one event.")
     parser.add_argument("--data", type=Path, default=None, help="training file (default: simulate the events)")
-    parser.add_argument("--n-train", type=int, default=20_000, help="training pairs (default: 20000)")
+    parser.add_argument("--n-train", type=int, default=20_000, help="training pairs (default: 20,000)")
     parser.add_argument("--epochs", type=int, default=20, help="passes over the training pairs (default: 20)")
     parser.add_argument("--seed", type=int, default=1, help="seed of the simulation and of the network (default: 1)")
     parser.add_argument("--vertex", type=float, nargs=2, default=(0.5, 0.3), metavar=("X0", "Y0"), help="test vertex")
@@ -61,15 +61,15 @@ def plot(event: SimResult, samples: np.ndarray, history: History, path: Path) ->
     display.plot(geometry.radius * np.cos(phi), geometry.radius * np.sin(phi), color="0.6", lw=1.0)
     hits = display.scatter(sx, sy, c=event.response.charge[0], cmap="viridis", s=60, marker="s", zorder=3)
     fig.colorbar(hits, ax=display, label="Sensor charge $n_j$", fraction=0.046, pad=0.04)
-    display.scatter(samples[:, 0], samples[:, 1], s=2, alpha=0.3, color=COLORS["samples"], label=r"samples of $\hat q$")
+    display.scatter(samples[:, 0], samples[:, 1], s=2, alpha=0.3, color=COLORS["samples"], label=r"samples of $\hat p$")
     display.plot(*truth[:2], "*", ms=14, color=COLORS["truth"], label="true vertex")
     display.plot(*bary, "X", ms=10, color=COLORS["barycenter"], label="barycenter")
     display.set(xlabel="$x_0$ [m]", ylabel="$y_0$ [m]", aspect="equal", xlim=(-1.15, 1.15), ylim=(-1.15, 1.15))
     display.legend(loc="lower left", fontsize=8)
 
-    energy.hist(samples[:, 2], bins=50, density=True, color=COLORS["samples"], alpha=0.6, label=r"samples of $\hat q$")
+    energy.hist(samples[:, 2], bins=50, density=True, color=COLORS["samples"], alpha=0.6, label=r"samples of $\hat p$")
     energy.axvline(truth[2], color=COLORS["truth"], ls="--", label="true energy")
-    energy.set(xlabel="$E$ [MeV]", ylabel="Posterior density [1/MeV]")
+    energy.set(xlabel="$E$ [MeV]", ylabel="Posterior density [MeV$^{-1}$]")
     energy.legend(loc="upper right", fontsize=8)
 
     loss.plot(history.epoch[1:], history.train_loss[1:], color=COLORS["train"], label="training")
@@ -100,7 +100,7 @@ def main() -> None:
         f"{len(theta)} pairs (theta: {tuple(theta.shape)}, x: {tuple(x.shape)}) in {time.perf_counter() - start:.0f} s"
     )
 
-    # The chain q^(x0 | h(x)) q^(y0 | x0, h(x)) q^(E | x0, y0, h(x)), trained by maximum likelihood.
+    # The chain p_hat(x0 | h(x)) p_hat(y0 | x0, h(x)) p_hat(E | x0, y0, h(x)), trained by maximum likelihood.
     flow = AutoregressiveFlow(obs_dim=x.shape[1])
     history = fit(flow, theta, x, epochs=args.epochs, val_fraction=n_val / len(theta), seed=args.seed)
     print(

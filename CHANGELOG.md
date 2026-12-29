@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Terms and notation, the same in all stages, in the docs, task sheets, notebooks, docstrings and figures: a hat marks
+  the density that a network returns, so $\hat p(\theta \mid x)$ is the posterior of the network, $p(\theta \mid x)$ the
+  exact one, $p(\theta)$ the prior and $L$ the loss; "normalizing flows" in the plural, "calibrated" and "overconfident"
+  posteriors, "credibility level", $\text{MeV}^{-1}$ for the light yield. No names of the package changed.
+
 ## [0.4.0] - 2026-12-22
 
 Stage 3 of the course: the reliability of the posteriors.
@@ -109,7 +116,7 @@ The reference solutions of stage 1, and stage 2a of the course: normalizing flow
     (bisection).
   - `Flow`: a stack of transforms on a `StandardNormal` (default) or `Uniform` base, with `log_prob`, `sample`,
     `inverse`, `transform_points` (the positions of samples after every layer) and `n_params`.
-  - `fit`: maximum-likelihood training (the forward KL divergence) with Adam, full batch or mini-batches. Its
+  - `fit`: maximum likelihood training (the forward KL divergence) with Adam, full batch or mini-batches. Its
     `History` records the loss of every update and, at regular snapshots, the training and validation losses, the
     parameters, the model density and the map on a grid (the frames of a training animation); `restore` loads a
     snapshot back. `split` divides samples into a training and a validation part.

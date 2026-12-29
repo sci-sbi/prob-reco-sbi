@@ -140,7 +140,7 @@ class Optics(_Part):
     bounces (with ``reflectivity = 1`` it bounces until ``max_steps`` and is counted as lost).
     """
 
-    light_yield: float = _param(1000.0, "photons emitted per MeV, Y", "photons/MeV")
+    light_yield: float = _param(1000.0, "photons emitted per MeV, Y", "MeV^-1")
     photon_statistics: PhotonStatistics = _param(
         "poisson",
         "number of photons per event: 'poisson' (N ~ Poisson(Y E)) or 'fixed' (N = round(Y E))",
@@ -348,8 +348,7 @@ class SimConfig:
             [
                 f"geometry:   R = {g.radius:g} m, {g.n_sensors} sensors of {g.sensor_width:g} m "
                 f"(photocoverage {g.photocoverage:.3f})",
-                f"light:      Y = {o.light_yield:g} photons/MeV ({o.photon_statistics}), "
-                f"c_n = {o.speed_of_light:g} m/ns",
+                f"light:      Y = {o.light_yield:g} MeV^-1 ({o.photon_statistics}), c_n = {o.speed_of_light:g} m/ns",
                 f"absorption: {absorption}; scattering: {scattering}; reflection: {reflection}",
                 f"readout:    efficiency {r.detection_efficiency:g}, jitter {r.time_jitter:g} ns, "
                 f"dark rate {r.dark_rate:g} Hz in [0, {r.readout_window:g}] ns",

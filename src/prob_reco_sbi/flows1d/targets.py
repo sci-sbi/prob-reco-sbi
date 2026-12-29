@@ -12,9 +12,9 @@ other Gaussian mixture is one line away::
     camel = Mixture1D(**CAMEL)
     twins = Mixture1D(weights=[0.5, 0.5], means=[-1.0, 1.0], stds=[0.3, 0.3])
 
-In one dimension the best possible flow is known in closed form: with the CDF ``F`` of the target, ``z =
+In one dimension the best possible map is known in closed form: with the CDF ``F`` of the target, ``z =
 Phi^-1(F(x))`` is exactly N(0, 1) distributed (Gaussian base) and ``u = F(x)`` exactly uniform (uniform base).
-:func:`oracle_map` returns this map as a transform, so ``Flow([oracle_map(target)])`` has ``log q = log p``.
+:func:`oracle_map` returns this map as a transform, so ``Flow([oracle_map(target)])`` has ``log p_hat = log p``.
 """
 
 from __future__ import annotations
@@ -140,7 +140,8 @@ class Mixture1D:
     def entropy(self, n_points: int = 20_001) -> float:
         """Differential entropy ``H(p) = -int p log p dx`` [nats] by the trapezoidal rule.
 
-        The training loss of a flow (mean negative log-likelihood) tends to ``H(p) + KL(p || q)`` for many samples.
+        The training loss of a model (mean negative log-likelihood) tends to ``H(p) + D_KL(p || p_hat)`` for many
+        samples.
         """
         x = torch.linspace(*self.interval(), n_points, dtype=torch.float64)
         log_p = self.log_pdf(x)
@@ -158,10 +159,10 @@ def camel() -> Mixture1D:
 
 
 class OracleMap(Transform):
-    """The exact flow of a target: ``z = Phi^-1(F(x))`` (Gaussian base) or ``u = F(x)`` (uniform base).
+    """The exact map of a target: ``z = Phi^-1(F(x))`` (Gaussian base) or ``u = F(x)`` (uniform base).
 
-    ``log|dz/dx| = log p(x) - log phi(z)`` (Gaussian) or ``log p(x)`` (uniform), so a flow made of this single layer
-    has ``log q(x) = log p(x)``. In the right tail ``z = -Phi^-1(1 - F(x))`` is computed from the survival function, so
+    ``log|dz/dx| = log p(x) - log phi(z)`` (Gaussian) or ``log p(x)`` (uniform), so a flow made of this single layer has
+    ``log p_hat(x) = log p(x)``. In the right tail ``z = -Phi^-1(1 - F(x))`` is computed from the survival function, so
     the map stays accurate where ``F(x)`` rounds to 1. Computed in float64, returned in the dtype of the input; no
     parameters. The inverse is found by bisection.
 
@@ -207,7 +208,7 @@ class OracleMap(Transform):
 
 
 def oracle_map(target: Mixture1D, base: Literal["normal", "uniform"] | Base = "normal") -> OracleMap:
-    """Return the exact map of ``target`` to the base as a transform: ``Flow([oracle_map(target)])`` has ``q = p``.
+    """Return the exact map of ``target`` to the base as a transform: ``Flow([oracle_map(target)])`` has ``p_hat = p``.
 
     Parameters
     ----------

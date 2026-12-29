@@ -1,12 +1,12 @@
-"""How close is a flow to the truth: the exact KL divergence, QQ data and the Kolmogorov-Smirnov test.
+"""How close is a model to the truth: the exact KL divergence, QQ data and the Kolmogorov-Smirnov test.
 
-In one dimension the KL divergence from the target ``p`` to the model ``q`` is an ordinary integral::
+In one dimension the KL divergence from the target ``p`` to the model ``p_hat`` is an ordinary integral::
 
-    KL(p || q) = int p(x) (log p(x) - log q(x)) dx,
+    D_KL(p || p_hat) = int p(x) (log p(x) - log p_hat(x)) dx,
 
 which :func:`kl_to_truth` evaluates by the trapezoidal rule on a fine grid: the "truth metric" of every comparison in
-the course (in nats; 0 only for ``q = p``). It is the same divergence that maximum-likelihood training minimizes, but
-exact instead of estimated from samples.
+the course (in nats; 0 only for ``p_hat = p``). It is the same divergence that maximum likelihood training minimizes,
+but exact instead of estimated from samples.
 """
 
 from __future__ import annotations
@@ -55,12 +55,12 @@ class KSResult(NamedTuple):
 
 
 def kl_to_truth(flow: Flow, target: Mixture1D, n_points: int = 20_001, n_sigma: float = 10.0) -> float:
-    """Exact ``KL(p || q)`` [nats] of the flow ``q`` to the target ``p``, by quadrature.
+    """Exact ``D_KL(p || p_hat)`` [nats] of the model ``p_hat`` to the target ``p``, by quadrature.
 
     Parameters
     ----------
     flow
-        The model (evaluated on a float64 copy; the flow itself is not changed).
+        The model (evaluated on a float64 copy; the model itself is not changed).
     target
         The target distribution.
     n_points
@@ -76,10 +76,10 @@ def kl_to_truth(flow: Flow, target: Mixture1D, n_points: int = 20_001, n_sigma: 
     x = torch.linspace(*target.interval(n_sigma), n_points, dtype=torch.float64)
     model = copy.deepcopy(flow).double()
     with torch.no_grad():
-        log_q = model.log_prob(x)
+        log_p_hat = model.log_prob(x)
     log_p = target.log_pdf(x)
     p = torch.exp(log_p)
-    integrand = torch.where(p > 0, p * (log_p - log_q), torch.zeros_like(p))
+    integrand = torch.where(p > 0, p * (log_p - log_p_hat), torch.zeros_like(p))
     return float(torch.trapezoid(integrand, x))
 
 
@@ -91,7 +91,7 @@ def qq_points(
     Parameters
     ----------
     samples
-        The samples (e.g. ``z = f(x)`` of a flow, or samples drawn from it); a gradient graph is ignored.
+        The samples (e.g. ``z = f(x)`` of a model, or samples drawn from it); a gradient graph is ignored.
     reference
         Anything with a ``quantile`` method: a base (:class:`StandardNormal`, the default; :class:`Uniform`), which
         is evaluated in float64, or a target (:class:`Mixture1D`).
@@ -132,7 +132,7 @@ def ks_statistic(
         The samples; a gradient graph is ignored, so ``ks_statistic(flow(x)[0])`` works.
     reference
         Anything with a ``cdf`` method (a base or a target), or a CDF function of a float64 tensor;
-        :class:`StandardNormal` by default. A base is evaluated in float64, whatever the type of the flow.
+        :class:`StandardNormal` by default. A base is evaluated in float64, whatever the type of the model.
 
     Returns
     -------

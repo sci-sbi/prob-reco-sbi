@@ -1,4 +1,4 @@
-"""Make the data sets of the stage-1 tasks ("Data for T1 to T4") on any system, also on Windows without a Unix shell.
+"""Make the datasets of the stage-1 tasks ("Data for T1 to T4") on any system, also on Windows without a Unix shell.
 
 The script runs the same ``flashsim generate`` commands as the bash block in ``tasks/stage1_flash/README.md``, through
 the entry point of the command line interface, so it writes the same files. Run it from anywhere inside the repository::
@@ -53,7 +53,7 @@ def output_of(command: list[str]) -> Path:
 
 def parse_args() -> argparse.Namespace:
     """Read the command-line options."""
-    parser = argparse.ArgumentParser(description="Make the data sets of the stage-1 tasks (T1 to T4) on any system.")
+    parser = argparse.ArgumentParser(description="Make the datasets of the stage-1 tasks (T1 to T4) on any system.")
     parser.add_argument("--overwrite", action="store_true", help="make every file again, also those that exist")
     parser.add_argument("--dry-run", action="store_true", help="only print the commands")
     return parser.parse_args()
@@ -64,7 +64,7 @@ def main() -> int:
     args = parse_args()
     os.chdir(ROOT)
     commands = task_commands()
-    print(f"{len(commands)} data sets for the stage-1 tasks, written to {ROOT / 'data'}")
+    print(f"{len(commands)} datasets for the stage-1 tasks, written to {ROOT / 'data'}")
     start = time.perf_counter()
     for command in commands:
         line = "flashsim " + shlex.join(command)

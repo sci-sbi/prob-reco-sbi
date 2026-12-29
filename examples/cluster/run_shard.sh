@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generate one shard of a large data set with flashsim.
+# Generate one shard of a large dataset with flashsim.
 #
 # Shard i gets its own seed, BASE_SEED + i, and its own event ids, i * EVENTS ... (i + 1) * EVENTS - 1, so that the
 # shards can be combined with `flashsim merge`. The scheduler scripts in this directory call this script with the

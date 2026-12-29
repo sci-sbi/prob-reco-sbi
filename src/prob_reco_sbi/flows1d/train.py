@@ -1,12 +1,12 @@
-"""Maximum-likelihood training of a flow on samples.
+"""Maximum likelihood training of normalizing flows on samples.
 
 Training minimizes the mean negative log-likelihood of the samples::
 
-    loss = -(1/N) sum_i log q(x_i)  ->  E_p[-log q(x)] = H(p) + KL(p || q)    (many samples),
+    loss = -(1/N) sum_i log p_hat(x_i)  ->  E_p[-log p_hat(x)] = H(p) + D_KL(p || p_hat)    (many samples),
 
-so it minimizes the forward KL divergence ``KL(p || q)`` up to the entropy ``H(p)``, which does not depend on the flow.
-It needs samples of ``p`` only, never its density: exactly the situation of neural posterior estimation, where the
-simulator provides samples. :func:`fit` runs Adam and records the losses, the parameters and the model on a grid at
+so it minimizes the forward KL divergence ``D_KL(p || p_hat)`` up to the entropy ``H(p)``, which does not depend on the
+flows. It needs samples of ``p`` only, never its density: exactly the situation of neural posterior estimation, where
+the simulator provides samples. :func:`fit` runs Adam and records the losses, the parameters and the model on a grid at
 regular steps (the frames of the training animations)::
 
     from prob_reco_sbi.flows1d import Flow, RQSpline, camel, fit, split
@@ -34,7 +34,7 @@ __all__ = ["History", "fit", "split"]
 class History:
     """Record of a training run of :func:`fit`; the snapshots are taken every ``every`` updates and after the last.
 
-    Snapshot ``i`` describes the flow after ``step[i]`` updates (``step[0] = 0``: the initial flow).
+    Snapshot ``i`` describes the model after ``step[i]`` updates (``step[0] = 0``: the initial model).
     """
 
     step: np.ndarray  #: number of updates at each snapshot, shape [n_snapshots]
@@ -42,9 +42,9 @@ class History:
     train_loss: np.ndarray  #: loss on the whole training set at the snapshots [nats], shape [n_snapshots]
     val_loss: np.ndarray | None  #: loss on the validation samples at the snapshots, if any were given
     params: dict[str, np.ndarray]  #: every parameter at the snapshots, shape [n_snapshots, *parameter shape]
-    states: list[dict[str, Tensor]] = field(repr=False)  #: copies of the flow's state dict at the snapshots
+    states: list[dict[str, Tensor]] = field(repr=False)  #: copies of the model's state dict at the snapshots
     grid: np.ndarray | None = None  #: the grid of x values, if one was given
-    q_grid: np.ndarray | None = None  #: model density q(grid) at the snapshots, shape [n_snapshots, n_grid]
+    q_grid: np.ndarray | None = None  #: model density p_hat(grid) at the snapshots, shape [n_snapshots, n_grid]
     z_grid: np.ndarray | None = None  #: map f(grid) at the snapshots, shape [n_snapshots, n_grid]
     seconds: float = 0.0  #: wall-clock time of the run (including the snapshots)
 
@@ -100,7 +100,7 @@ def fit(
     Parameters
     ----------
     flow
-        The flow to train (in place).
+        The model to train (in place).
     x
         Training samples of the target (1D).
     steps
@@ -113,7 +113,7 @@ def fit(
     every
         Take a snapshot every ``every`` updates (``None``: only before the first and after the last update).
     grid
-        x values at which the density ``q`` and the map ``f`` are recorded in every snapshot.
+        x values at which the density ``p_hat`` and the map ``f`` are recorded in every snapshot.
     x_val
         Validation samples, whose loss is recorded in every snapshot (never used for the updates).
     seed
@@ -139,7 +139,7 @@ def fit(
     snap_step: list[int] = []
     snap_train: list[float] = []
     snap_val: list[float] = []
-    snap_q: list[np.ndarray] = []
+    snap_density: list[np.ndarray] = []
     snap_z: list[np.ndarray] = []
     states: list[dict[str, Tensor]] = []
 
@@ -151,7 +151,7 @@ def fit(
                 snap_val.append(float(_mean_nll(flow, v_t)))
             if g_t is not None:
                 z, logdet = flow(g_t)
-                snap_q.append(torch.exp(flow.base.log_prob(z) + logdet).numpy().copy())
+                snap_density.append(torch.exp(flow.base.log_prob(z) + logdet).numpy().copy())
                 snap_z.append(z.numpy().copy())
             states.append({k: v.detach().clone() for k, v in flow.state_dict().items()})
 
@@ -163,8 +163,8 @@ def fit(
         loss = _mean_nll(flow, xb)
         if not torch.isfinite(loss):
             raise FloatingPointError(
-                f"the loss is {loss.item()} at update {step}: some samples have log q = -inf or nan (with a uniform "
-                "base, the last layer must map into (0, 1), e.g. Sigmoid())"
+                f"the loss is {loss.item()} at update {step}: some samples have log p_hat = -inf or nan (with a "
+                "uniform base, the last layer must map into (0, 1), e.g. Sigmoid())"
             )
         loss.backward()
         optimizer.step()
@@ -180,7 +180,7 @@ def fit(
         params={name: np.stack([state[name].numpy() for state in states]) for name in states[0]},
         states=states,
         grid=None if g_t is None else g_t.numpy().copy(),
-        q_grid=np.stack(snap_q) if g_t is not None else None,
+        q_grid=np.stack(snap_density) if g_t is not None else None,
         z_grid=np.stack(snap_z) if g_t is not None else None,
         seconds=time.perf_counter() - start,
     )
